@@ -607,15 +607,17 @@ export const facts: Fact[] = [
 
 export const siteSettings: SiteSettings = {
   name: "Emmanuel",
-  role: "Web developer and designer",
+  role: "Web designer and developer",
   location: "Remote",
   bioParagraphs: [
-    "I'm a web developer and designer who likes the unglamorous parts of the craft: the type scale nobody notices, the loading state that arrives at the right moment, the query that stopped doing three round trips.",
-    "Most of my work is with Next.js, TypeScript and Postgres. I care about interfaces that hold up on a slow phone, and about writing code that the next person can change without fear.",
-    "This site is where I write up what I learn while building. If something here saves you an afternoon, that's the whole point of publishing it.",
+    "I'm Emmanuel, a web designer and developer behind Emmanuel Builds. I build clean, modern websites for small and growing businesses that want to look professional and be trusted online.",
+    "Most of my work is with Next.js, TypeScript and Postgres. I care about websites that load fast on a phone, read clearly and make it easy for a visitor to get in touch.",
+    "I work directly with the person who owns the business. That keeps decisions simple, feedback quick and the final website focused on what your customers need.",
   ],
   avatarUrl: "/images/avatar.png",
   email: "emmanueluwadiegwu10@gmail.com",
+  phone: "+234 8142 052 254",
+  whatsappNumber: "2348142052254",
   twitterUrl: "https://twitter.com/emmanuel",
   githubUrl: "https://github.com/emmanuel",
   dribbbleUrl: "https://dribbble.com/Skyezkreative",

@@ -67,6 +67,9 @@ export interface SiteSettingsRow {
    */
   behance_url: string | null;
   linkedin_url: string | null;
+  /** Added by migration 008; optional until then. */
+  phone?: string | null;
+  whatsapp_number?: string | null;
   updated_at: string;
 }
 
@@ -85,6 +88,70 @@ export interface MessageRow {
   message: string;
   is_read: boolean;
   created_at: string;
+  /** Project enquiry fields. Optional for databases before migration 007. */
+  business_name?: string | null;
+  service?: string | null;
+  budget?: string | null;
+  timeline?: string | null;
+}
+
+export interface ServiceRow {
+  id: string;
+  slug: string;
+  title: string;
+  short_title: string;
+  tagline: string;
+  icon: string;
+  what: string;
+  who: string;
+  included: string[];
+  receives: string[];
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface ServicePackageRow {
+  id: string;
+  slug: string;
+  name: string;
+  price_ngn: string;
+  price_usd: string;
+  is_from: boolean;
+  is_custom: boolean;
+  description: string;
+  features: string[];
+  receives: string[];
+  limits: string[];
+  excludes: string[];
+  service_slug: string | null;
+  is_highlighted: boolean;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface CarePlanRow {
+  id: string;
+  slug: string;
+  name: string;
+  price_ngn: string;
+  price_usd: string;
+  description: string;
+  features: string[];
+  limits: string[];
+  excludes: string[];
+  is_highlighted: boolean;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface TestimonialRow {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+  avatar_url: string | null;
+  sort_order: number;
+  is_published: boolean;
 }
 
 export interface LandingImageRow {

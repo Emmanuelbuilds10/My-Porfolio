@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CircleCheck, CircleAlert, Eye, Loader2, Plus, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { GalleryUpload } from "@/components/admin/GalleryUpload";
 import { ImageUpload } from "@/components/admin/ImageUpload";
@@ -24,6 +25,8 @@ interface ContentEditorProps {
   categories: CategoryOption[];
   tagSuggestions: string[];
   techSuggestions: string[];
+  /** Starting type for a new item, e.g. "project" from /admin/projects. */
+  defaultType?: ContentType;
 }
 
 const AUTOSAVE_MS = 30_000;
@@ -60,6 +63,7 @@ export function ContentEditor({
   categories: initialCategories,
   tagSuggestions,
   techSuggestions,
+  defaultType = "post",
 }: ContentEditorProps) {
   const toast = useToast();
 
@@ -67,7 +71,7 @@ export function ContentEditor({
   const [newCategory, setNewCategory] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
 
-  const [type, setType] = useState<ContentType>(initial?.type ?? "post");
+  const [type, setType] = useState<ContentType>(initial?.type ?? defaultType);
   const [pendingType, setPendingType] = useState<ContentType | null>(null);
 
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -387,21 +391,19 @@ export function ContentEditor({
             {type === "post" ? (
               <>
                 <Field label="Category" error={fieldErrors.categoryId}>
-                  <select
+                  <Select
+                    compact
                     value={categoryId}
-                    onChange={(event) => {
-                      setCategoryId(event.target.value);
+                    onChange={(next) => {
+                      setCategoryId(next);
                       touch();
                     }}
-                    className={inputClass()}
-                  >
-                    <option value="">No category</option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
+                    aria-label="Category"
+                    options={[
+                      { value: "", label: "No category" },
+                      ...categories.map((category) => ({ value: category.id, label: category.name })),
+                    ]}
+                  />
                 </Field>
 
                 <div>
@@ -476,20 +478,16 @@ export function ContentEditor({
                 </Field>
 
                 <Field label="Project status">
-                  <select
+                  <Select
+                    compact
                     value={projectStatus}
-                    onChange={(event) => {
-                      setProjectStatus(event.target.value as ProjectStatus);
+                    onChange={(next) => {
+                      setProjectStatus(next as ProjectStatus);
                       touch();
                     }}
-                    className={inputClass()}
-                  >
-                    {PROJECT_STATUS_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                    aria-label="Project status"
+                    options={PROJECT_STATUS_OPTIONS}
+                  />
                 </Field>
               </>
             )}
@@ -502,20 +500,17 @@ export function ContentEditor({
             <p className="text-[11px] font-medium tracking-[0.14em] text-faint uppercase">
               Publishing
             </p>
-            <select
+            <Select
+              compact
               value={publishStatus}
-              onChange={(event) => {
-                setPublishStatus(event.target.value as PublishStatus);
+              onChange={(next) => {
+                setPublishStatus(next as PublishStatus);
                 touch();
               }}
-              className={cn(inputClass(), "mt-3")}
-            >
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              className="mt-3"
+              aria-label="Publish status"
+              options={STATUS_OPTIONS}
+            />
 
             {publishStatus === "scheduled" ? (
               <label className="mt-4 flex flex-col gap-2">

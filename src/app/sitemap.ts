@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getPublicServices } from "@/lib/catalog";
 import { getPublishedPostSlugs, getPublishedProjectSlugs } from "@/lib/queries";
 import { site } from "@/lib/site";
 
@@ -19,14 +20,17 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url.replace(/\/$/, "");
-  const [postSlugs, projectSlugs] = await Promise.all([
+  const [postSlugs, projectSlugs, services] = await Promise.all([
     getPublishedPostSlugs(),
     getPublishedProjectSlugs(),
+    getPublicServices(),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/services`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/projects`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/contact`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/writing`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
@@ -36,6 +40,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...services.map((service) => ({
+      url: `${base}/services/${service.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...projectSlugs.map((slug) => ({
       url: `${base}/projects/${slug}`,
       changeFrequency: "monthly" as const,

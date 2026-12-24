@@ -93,11 +93,125 @@ export const settingsSchema = z.object({
     .default(""),
   bio: z.string().max(20_000).default(""),
   avatarUrl: httpUrl.default(""),
+  phone: z.string().trim().max(40, "Keep the phone number under 40 characters.").default(""),
+  whatsappNumber: z
+    .string()
+    .trim()
+    .max(30, "Keep the WhatsApp number under 30 characters.")
+    .refine(
+      (value) => value === "" || /^[+0-9()\s-]{7,30}$/.test(value),
+      "Use digits only, with an optional leading +.",
+    )
+    .default(""),
   twitterUrl: httpUrl.default(""),
   githubUrl: httpUrl.default(""),
   dribbbleUrl: httpUrl.default(""),
   linkedinUrl: httpUrl.default(""),
 });
+
+/* -------------------------------------------------------------------------
+ * Services, packages, care plans and testimonials (catalog manager)
+ * ------------------------------------------------------------------------- */
+
+const catalogSlug = z
+  .string()
+  .trim()
+  .min(1, "A slug is required.")
+  .max(80, "Keep the slug under 80 characters.")
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens only.");
+
+const bulletItem = z.string().trim().min(1, "Remove empty lines.").max(400);
+const bulletList = z.array(bulletItem).max(40, "Keep the list to 40 items or fewer.").default([]);
+const optionalText = (max: number) => z.string().trim().max(max).default("");
+
+const serviceIcon = z.enum([
+  "layout",
+  "mouse-pointer-click",
+  "files",
+  "refresh-cw",
+  "shopping-bag",
+  "calendar-check",
+  "life-buoy",
+  "blocks",
+  "palette",
+  "smartphone",
+  "wrench",
+  "messages-square",
+]);
+
+export const serviceSchema = z.object({
+  id: z.uuid().optional(),
+  slug,
+  title: z.string().trim().min(1, "A title is required.").max(140),
+  shortTitle: z.string().trim().min(1, "A short label is required.").max(60),
+  tagline: z.string().trim().min(1, "A tagline is required.").max(240),
+  icon: serviceIcon.default("layout"),
+  what: optionalText(2000),
+  who: optionalText(2000),
+  included: bulletList,
+  receives: bulletList,
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  isPublished: z.boolean().default(true),
+});
+export type ServiceValues = z.input<typeof serviceSchema>;
+
+export const packageSchema = z
+  .object({
+    id: z.uuid().optional(),
+    slug: catalogSlug,
+    name: z.string().trim().min(1, "A package name is required.").max(100),
+    priceNgn: optionalText(40),
+    priceUsd: optionalText(40),
+    isFrom: z.boolean().default(false),
+    isCustom: z.boolean().default(false),
+    description: optionalText(400),
+    features: bulletList,
+    receives: bulletList,
+    limits: bulletList,
+    excludes: bulletList,
+    serviceSlug: optionalText(80),
+    isHighlighted: z.boolean().default(false),
+    sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+    isPublished: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isCustom) {
+      if (!data.priceNgn) {
+        ctx.addIssue({ code: "custom", path: ["priceNgn"], message: "Enter a Naira price or tick custom quote." });
+      }
+      if (!data.priceUsd) {
+        ctx.addIssue({ code: "custom", path: ["priceUsd"], message: "Enter a dollar price or tick custom quote." });
+      }
+    }
+  });
+export type PackageValues = z.input<typeof packageSchema>;
+
+export const carePlanSchema = z.object({
+  id: z.uuid().optional(),
+  slug: catalogSlug,
+  name: z.string().trim().min(1, "A plan name is required.").max(80),
+  priceNgn: z.string().trim().min(1, "A Naira price is required.").max(40),
+  priceUsd: z.string().trim().min(1, "A dollar price is required.").max(40),
+  description: optionalText(400),
+  features: bulletList,
+  limits: bulletList,
+  excludes: bulletList,
+  isHighlighted: z.boolean().default(false),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  isPublished: z.boolean().default(true),
+});
+export type CarePlanValues = z.input<typeof carePlanSchema>;
+
+export const testimonialSchema = z.object({
+  id: z.uuid().optional(),
+  quote: z.string().trim().min(1, "A quote is required.").max(1200, "Keep the quote under 1200 characters."),
+  name: z.string().trim().min(1, "A name is required.").max(100),
+  role: optionalText(120),
+  avatarUrl: httpUrl.default(""),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  isPublished: z.boolean().default(false),
+});
+export type TestimonialValues = z.input<typeof testimonialSchema>;
 
 export const signInSchema = z.object({
   email: z.string().trim().min(1, "Enter your email."),

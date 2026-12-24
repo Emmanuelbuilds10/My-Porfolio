@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { DribbbleIcon, GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/icons";
 import { legal } from "@/lib/legal";
 import { getSiteSettings } from "@/lib/queries";
-import { footerWordmark, navLinks, site } from "@/lib/site";
+import { footerSecondaryLinks, footerWordmark, navLinks, site, whatsappUrl } from "@/lib/site";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -20,9 +20,11 @@ export async function Footer() {
   const settings = await getSiteSettings();
   const year = new Date().getFullYear();
 
-  const name = settings?.name ?? site.name;
+  const name = site.name;
   const email = settings ? settings.email : site.email;
   const location = settings?.location ?? site.location;
+  const phone = settings?.phone || site.phone;
+  const whatsappNumber = settings?.whatsappNumber || site.whatsappNumber;
 
   const socials: { href: string; label: string; Icon: IconComponent }[] = [
     {
@@ -69,7 +71,7 @@ export async function Footer() {
           <nav aria-label="Footer">
             <h2 className="text-sm font-semibold text-fg">Quick Navigation</h2>
             <ul className="mt-4 space-y-2.5">
-              {navLinks.map((link) => (
+              {[...navLinks, ...footerSecondaryLinks].map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={linkClasses}>
                     {link.label}
@@ -90,11 +92,29 @@ export async function Footer() {
                   </a>
                 </li>
               ) : null}
-              {site.phone ? <li>{site.phone}</li> : null}
+              {phone ? (
+                <li>
+                  <a href={`tel:${phone.replace(/\s+/g, "")}`} className={linkClasses}>
+                    {phone}
+                  </a>
+                </li>
+              ) : null}
+              {whatsappNumber ? (
+                <li>
+                  <a
+                    href={whatsappUrl(undefined, whatsappNumber)}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className={linkClasses}
+                  >
+                    WhatsApp
+                  </a>
+                </li>
+              ) : null}
               {location ? <li>{location}</li> : null}
               <li>
-                <Link href="/#contact" className={linkClasses}>
-                  Let&apos;s work together
+                <Link href="/contact" className={linkClasses}>
+                  Start a project
                 </Link>
               </li>
             </ul>
@@ -139,8 +159,6 @@ export async function Footer() {
               ))}
             </ul>
           </nav>
-
-          <p>Built with Next.js &amp; Supabase</p>
         </div>
       </Container>
     </footer>

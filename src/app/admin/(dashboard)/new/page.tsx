@@ -8,7 +8,13 @@ import {
 
 export const metadata: Metadata = { title: "New item" };
 
-export default async function NewContentPage() {
+export default async function NewContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>;
+}) {
+  const { type } = await searchParams;
+  const defaultType = type === "project" ? "project" : "post";
   const [categories, tagSuggestions, techSuggestions] = await Promise.all([
     listCategoriesWithCounts(),
     listTagSuggestions(),
@@ -21,6 +27,7 @@ export default async function NewContentPage() {
       categories={categories}
       tagSuggestions={tagSuggestions}
       techSuggestions={techSuggestions}
+      defaultType={defaultType}
     />
   );
 }

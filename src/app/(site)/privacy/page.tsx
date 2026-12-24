@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalShell } from "@/components/content/LegalShell";
 import { legal } from "@/lib/legal";
+import { pageOpenGraph } from "@/lib/seo";
 import { site } from "@/lib/site";
+
+const DESCRIPTION = `How ${site.name} collects, uses and protects the information you send through this site.`;
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `How ${site.name} collects, uses and protects the information you send through this site.`,
+  description: DESCRIPTION,
   alternates: { canonical: "/privacy" },
+  openGraph: pageOpenGraph("Privacy Policy", DESCRIPTION, "/privacy"),
   robots: { index: true, follow: true },
 };
 

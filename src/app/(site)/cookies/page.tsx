@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalShell } from "@/components/content/LegalShell";
 import { legal } from "@/lib/legal";
+import { pageOpenGraph } from "@/lib/seo";
 import { site } from "@/lib/site";
+
+const DESCRIPTION = `The cookies ${site.name} sets, why they exist, and why this site shows no consent banner.`;
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
-  description: `The cookies ${site.name} sets, why they exist, and why this site shows no consent banner.`,
+  description: DESCRIPTION,
   alternates: { canonical: "/cookies" },
+  openGraph: pageOpenGraph("Cookie Policy", DESCRIPTION, "/cookies"),
   robots: { index: true, follow: true },
 };
 

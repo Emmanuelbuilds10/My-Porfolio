@@ -150,7 +150,7 @@ export function MessagesManager({
         <p className="rounded-card border border-line bg-panel/40 px-5 py-10 text-center text-sm text-muted">
           {q || tab !== "all"
             ? "No messages match those filters."
-            : "No messages yet — submissions from the landing contact form land here."}
+            : "No messages yet — contact and project enquiry submissions land here."}
         </p>
       ) : (
         <DataTable columns={["From", "Message", "Received", "Actions"]}>
@@ -169,8 +169,33 @@ export function MessagesManager({
                 {row.phone ? (
                   <p className="mt-0.5 text-xs text-faint">{row.phone}</p>
                 ) : null}
+                {row.businessName ? (
+                  <p className="mt-0.5 text-xs text-faint">{row.businessName}</p>
+                ) : null}
               </td>
               <td className={cn(tdBase, "max-w-[420px]")}>
+                {row.service || row.budget || row.timeline ? (
+                  <dl className="mb-2 flex flex-wrap gap-1.5 text-[11px]">
+                    {row.service ? (
+                      <div className="rounded-pill bg-accent-soft px-2 py-0.5 text-accent-text">
+                        <dt className="sr-only">Service</dt>
+                        <dd>{row.service}</dd>
+                      </div>
+                    ) : null}
+                    {row.budget ? (
+                      <div className="rounded-pill border border-line px-2 py-0.5 text-muted">
+                        <dt className="sr-only">Budget</dt>
+                        <dd>{row.budget}</dd>
+                      </div>
+                    ) : null}
+                    {row.timeline ? (
+                      <div className="rounded-pill border border-line px-2 py-0.5 text-muted">
+                        <dt className="sr-only">Timeline</dt>
+                        <dd>{row.timeline}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                ) : null}
                 <p
                   className={cn(
                     "line-clamp-3 whitespace-pre-line text-sm",

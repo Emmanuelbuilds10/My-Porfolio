@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ToastProvider } from "@/components/admin/Toast";
+import { unreadMessageCount } from "@/lib/admin/data";
 import { isDemoMode, requireAdmin } from "@/lib/auth";
 
 /**
@@ -12,10 +13,11 @@ import { isDemoMode, requireAdmin } from "@/lib/auth";
 export default async function AdminDashboardLayout({ children }: { children: ReactNode }) {
   const user = await requireAdmin();
   const demo = isDemoMode();
+  const unreadMessages = await unreadMessageCount();
 
   return (
     <ToastProvider>
-      <AdminShell email={user.email} demo={demo}>
+      <AdminShell email={user.email} demo={demo} unreadMessages={unreadMessages}>
         {children}
       </AdminShell>
     </ToastProvider>

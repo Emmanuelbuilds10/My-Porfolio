@@ -21,6 +21,7 @@ import {
   getRelatedProjects,
   getSiteSettings,
 } from "@/lib/queries";
+import { defaultOgImage } from "@/lib/seo";
 import { site, xContactUrl } from "@/lib/site";
 
 /** ISR: a published project re-renders at most once a minute. */
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
       url: path,
       images: project.coverImageUrl
         ? [{ url: project.coverImageUrl, alt: project.title }]
-        : undefined,
+        : [defaultOgImage],
     },
   };
 }

@@ -526,6 +526,8 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
       .filter(Boolean),
     avatarUrl: row.avatar_url,
     email: row.email,
+    phone: row.phone ?? "",
+    whatsappNumber: row.whatsapp_number ?? "",
     twitterUrl: row.twitter_url ?? "",
     githubUrl: row.github_url ?? "",
     // The stored column is still named `behance_url`, but it holds the

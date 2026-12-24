@@ -4,13 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  FolderGit2,
   FolderTree,
+  HeartHandshake,
   Images,
   Inbox,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   Plus,
+  Quote,
   Settings as SettingsIcon,
   Sparkles,
   Users,
@@ -23,10 +28,15 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/admin", label: "Content", icon: LayoutDashboard, exact: true },
   { href: "/admin/new", label: "New", icon: Plus, exact: false },
+  { href: "/admin/projects", label: "Projects", icon: FolderGit2, exact: false },
+  { href: "/admin/services", label: "Services", icon: Layers, exact: false },
+  { href: "/admin/packages", label: "Packages & pricing", icon: Package, exact: false },
+  { href: "/admin/care-plans", label: "Care plans", icon: HeartHandshake, exact: false },
+  { href: "/admin/testimonials", label: "Testimonials", icon: Quote, exact: false },
+  { href: "/admin/messages", label: "Enquiries", icon: Inbox, exact: false },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, exact: false },
   { href: "/admin/facts", label: "Facts", icon: Sparkles, exact: false },
   { href: "/admin/marquee", label: "Landing carousel", icon: Images, exact: false },
-  { href: "/admin/messages", label: "Messages", icon: Inbox, exact: false },
   { href: "/admin/subscribers", label: "Subscribers", icon: Users, exact: false },
   { href: "/admin/settings", label: "Settings", icon: SettingsIcon, exact: false },
 ];
@@ -39,11 +49,14 @@ function isActive(pathname: string, href: string, exact: boolean) {
 export function AdminShell({
   email,
   demo = false,
+  unreadMessages = 0,
   children,
 }: {
   email: string;
   /** True when running on sample data because Supabase isn't configured. */
   demo?: boolean;
+  /** Unread contact and enquiry messages shown as a badge in the menu. */
+  unreadMessages?: number;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -66,6 +79,17 @@ export function AdminShell({
           >
             <item.icon aria-hidden className="size-4" />
             {item.label}
+            {item.href === "/admin/messages" && unreadMessages > 0 ? (
+              <>
+                <span
+                  aria-hidden
+                  className="ml-auto rounded-pill bg-accent-fill px-2 py-0.5 text-[11px] font-medium text-on-accent"
+                >
+                  {unreadMessages > 99 ? "99+" : unreadMessages}
+                </span>
+                <span className="sr-only">{unreadMessages} unread</span>
+              </>
+            ) : null}
           </Link>
         );
       })}

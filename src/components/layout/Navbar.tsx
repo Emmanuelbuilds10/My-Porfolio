@@ -76,7 +76,7 @@ export function Navbar() {
             {site.name}
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-9 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-7 md:flex lg:gap-9">
             {navLinks.map((link) => {
               const active = isActive(pathname, link.href);
               return (
@@ -93,6 +93,12 @@ export function Navbar() {
                 </Link>
               );
             })}
+            <Link
+              href="/contact"
+              className="inline-flex h-9 items-center rounded-button bg-accent-fill px-4 text-xs font-medium text-on-accent shadow-accent transition-colors duration-200 hover:bg-accent-strong"
+            >
+              Start a Project
+            </Link>
           </nav>
 
           <button
@@ -160,6 +166,14 @@ export function Navbar() {
             );
           })}
         </nav>
+
+        <Link
+          href="/contact"
+          onClick={() => setOpen(false)}
+          className="inline-flex h-11 items-center justify-center rounded-button bg-accent-fill px-5 text-sm font-medium text-on-accent shadow-accent transition-colors duration-200 hover:bg-accent-strong"
+        >
+          Start a Project
+        </Link>
 
         <div className="mt-auto flex items-center gap-5 border-t border-line pt-6">
           <a

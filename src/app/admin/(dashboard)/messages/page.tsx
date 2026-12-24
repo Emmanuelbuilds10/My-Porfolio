@@ -3,7 +3,7 @@ import { MessagesManager } from "@/components/admin/MessagesManager";
 import { listMessages, unreadMessageCount, type MessageTab } from "@/lib/admin/data";
 import { firstParam, parsePage } from "@/lib/pagination";
 
-export const metadata: Metadata = { title: "Messages" };
+export const metadata: Metadata = { title: "Enquiries" };
 
 const TABS: MessageTab[] = ["all", "unread", "read"];
 
@@ -29,11 +29,11 @@ export default async function AdminMessagesPage({
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="font-serif text-2xl text-fg">Messages</h1>
+        <h1 className="font-serif text-2xl text-fg">Project enquiries</h1>
         <p className="mt-1 text-sm text-faint">
           {unread > 0
-            ? `${unread} unread message${unread === 1 ? "" : "s"} from the landing contact form.`
-            : "Contact-form submissions from the landing page."}
+            ? `${unread} unread message${unread === 1 ? "" : "s"} from the contact and project enquiry forms.`
+            : "Contact and project enquiry submissions. Mark as read, reply by email or WhatsApp, or delete."}
         </p>
       </header>
       <MessagesManager

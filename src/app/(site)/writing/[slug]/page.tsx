@@ -19,6 +19,7 @@ import {
   getRelatedPosts,
   getSiteSettings,
 } from "@/lib/queries";
+import { defaultOgImage } from "@/lib/seo";
 import { site, xContactUrl } from "@/lib/site";
 
 /** ISR: a published post re-renders at most once a minute. */
@@ -55,7 +56,9 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
       description: post.excerpt,
       url: path,
       publishedTime: post.publishedAt ?? undefined,
-      images: post.coverImageUrl ? [{ url: post.coverImageUrl, alt: post.title }] : undefined,
+      images: post.coverImageUrl
+        ? [{ url: post.coverImageUrl, alt: post.title }]
+        : [defaultOgImage],
     },
   };
 }

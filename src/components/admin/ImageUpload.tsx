@@ -66,7 +66,14 @@ export function ImageUpload({ label, value, onChange, hint, className }: ImageUp
         {value ? (
           <div className="relative">
             <div className="relative aspect-[16/9] w-full">
-              <Image src={value} alt="" fill sizes="(min-width: 768px) 480px, 100vw" className="object-cover" />
+              <Image
+                src={value}
+                alt=""
+                fill
+                sizes="(min-width: 768px) 480px, 100vw"
+                loading="eager"
+                className="object-cover"
+              />
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-line bg-panel/60 px-3 py-2">
               <span className="truncate text-xs text-faint">{value}</span>

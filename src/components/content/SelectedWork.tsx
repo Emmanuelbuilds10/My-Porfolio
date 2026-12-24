@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { CoverImage } from "@/components/ui/CoverImage";
@@ -11,8 +13,8 @@ import { site } from "@/lib/site";
 import type { ContentItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** How many project tiles the landing grid shows — two rows of three. */
-const WORK_COUNT = 6;
+/** How many selected project tiles the landing grid shows. */
+const WORK_COUNT = 3;
 
 /**
  * Decorative, looping rows of covers under the grid.
@@ -138,6 +140,16 @@ export async function SelectedWork() {
             </div>
 
             <CoverMarquee projects={items} managed={managedImages} />
+
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-accent-text"
+              >
+                View all projects
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </div>
           </>
         ) : (
           <EmptyState

@@ -131,6 +131,10 @@ export async function AboutPreview() {
               </div>
             </div>
 
+            <p className="mt-6 text-xs font-medium tracking-[0.12em] text-faint uppercase">
+              {site.name}
+            </p>
+
             <div className="mt-6 space-y-5">
               {bio.map((paragraph, index) => (
                 <p key={index} className="text-[15px] leading-7 text-muted">
@@ -139,7 +143,7 @@ export async function AboutPreview() {
               ))}
             </div>
 
-            <ButtonLink href="/#contact" size="lg" className="mt-8">
+            <ButtonLink href="/contact" size="lg" className="mt-8">
               <Play aria-hidden className="size-4 fill-current" />
               {site.aboutCtaLabel}
             </ButtonLink>

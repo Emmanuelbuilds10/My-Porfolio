@@ -519,6 +519,11 @@ export interface AdminMessage {
   message: string;
   isRead: boolean;
   createdAt: string;
+  /** Project enquiry details; null for older contact-form messages. */
+  businessName: string | null;
+  service: string | null;
+  budget: string | null;
+  timeline: string | null;
 }
 
 export type MessageTab = "all" | "unread" | "read";
@@ -593,6 +598,10 @@ function mapMessageRow(row: MessageRow): AdminMessage {
     message: row.message,
     isRead: row.is_read,
     createdAt: row.created_at,
+    businessName: row.business_name ?? null,
+    service: row.service ?? null,
+    budget: row.budget ?? null,
+    timeline: row.timeline ?? null,
   };
 }
 
@@ -619,6 +628,10 @@ const DEMO_MESSAGES: AdminMessage[] = [
       "We need a full brand refresh — logo, landing page and a pitch deck — before our June launch. What does your timeline look like?",
     isRead: false,
     createdAt: "2026-10-07T10:24:00.000Z",
+    businessName: "Nwosu Studio",
+    service: "Landing Page Design and Development",
+    budget: "₦150,000 – ₦300,000 / $250 – $500",
+    timeline: "Within 1 month",
   },
   {
     id: "msg-2",
@@ -630,6 +643,10 @@ const DEMO_MESSAGES: AdminMessage[] = [
       "Loved the Pigment case study. Are you available for a short design-systems audit next month?",
     isRead: false,
     createdAt: "2026-10-05T16:02:00.000Z",
+    businessName: null,
+    service: null,
+    budget: null,
+    timeline: null,
   },
   {
     id: "msg-3",
@@ -638,6 +655,10 @@ const DEMO_MESSAGES: AdminMessage[] = [
     email: "tomas.lima@example.com",
     phone: "+351 912 555 014",
     message: "Quick one — do you also handle Webflow builds, or design only?",
+    businessName: null,
+    service: null,
+    budget: null,
+    timeline: null,
     isRead: true,
     createdAt: "2026-09-30T09:41:00.000Z",
   },

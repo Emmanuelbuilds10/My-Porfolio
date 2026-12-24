@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/Toast";
 import { deleteFact, reorderFacts, saveFact } from "@/lib/admin/actions/facts";
@@ -135,18 +136,14 @@ export function FactsManager({ facts }: { facts: Fact[] }) {
               <GripVertical aria-hidden className="size-4" />
             </span>
 
-            <select
+            <Select
+              compact
               value={item.icon}
-              onChange={(event) => update(index, { icon: event.target.value })}
-              className={cn(inputClass, "w-[150px]")}
+              onChange={(next) => update(index, { icon: next })}
+              className="w-[150px]"
               aria-label="Icon"
-            >
-              {factIconKeys.map((key) => (
-                <option key={key} value={key}>
-                  {key}
-                </option>
-              ))}
-            </select>
+              options={factIconKeys.map((key) => ({ value: key, label: key }))}
+            />
 
             <input
               value={item.label}
@@ -197,18 +194,14 @@ export function FactsManager({ facts }: { facts: Fact[] }) {
           Add a fact
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <select
+          <Select
+            compact
             value={newFact.icon}
-            onChange={(event) => setNewFact({ ...newFact, icon: event.target.value })}
-            className={cn(inputClass, "w-[150px]")}
+            onChange={(next) => setNewFact({ ...newFact, icon: next })}
+            className="w-[150px]"
             aria-label="Icon"
-          >
-            {factIconKeys.map((key) => (
-              <option key={key} value={key}>
-                {key}
-              </option>
-            ))}
-          </select>
+            options={factIconKeys.map((key) => ({ value: key, label: key }))}
+          />
           <input
             value={newFact.label}
             onChange={(event) => setNewFact({ ...newFact, label: event.target.value })}

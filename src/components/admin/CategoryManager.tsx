@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { DataTable, rowBase, tdBase } from "@/components/admin/DataTable";
 import { useToast } from "@/components/admin/Toast";
@@ -159,20 +160,18 @@ export function CategoryManager({ categories }: { categories: CategoryOption[] }
           <span className="text-[11px] font-medium tracking-[0.14em] text-faint uppercase">
             Move posts to
           </span>
-          <select
+          <Select
+            compact
             value={reassignTo}
-            onChange={(event) => setReassignTo(event.target.value)}
-            className={inputClass}
-          >
-            <option value="">Choose a category…</option>
-            {categories
-              .filter((category) => category.id !== deleting.id)
-              .map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-          </select>
+            onChange={setReassignTo}
+            aria-label="Move posts to"
+            options={[
+              { value: "", label: "Choose a category…" },
+              ...categories
+                .filter((category) => category.id !== deleting.id)
+                .map((category) => ({ value: category.id, label: category.name })),
+            ]}
+          />
         </label>
       ) : null}
     </div>

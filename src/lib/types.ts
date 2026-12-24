@@ -80,6 +80,9 @@ export interface SiteSettings {
   bioParagraphs: string[];
   avatarUrl: string | null;
   email: string;
+  /** Added by migration 008; empty means fall back to the site defaults. */
+  phone: string;
+  whatsappNumber: string;
   twitterUrl: string;
   githubUrl: string;
   dribbbleUrl: string;

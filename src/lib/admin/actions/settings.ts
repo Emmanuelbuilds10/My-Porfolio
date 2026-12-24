@@ -10,6 +10,8 @@ export interface SettingsValues {
   role: string;
   location: string;
   email: string;
+  phone: string;
+  whatsappNumber: string;
   bio: string;
   avatarUrl: string;
   twitterUrl: string;
@@ -38,6 +40,8 @@ export async function saveSettings(values: SettingsValues): Promise<SaveResult> 
       role: data.role,
       location: data.location || null,
       email: data.email,
+      phone: data.phone || null,
+      whatsapp_number: data.whatsappNumber ? data.whatsappNumber.replace(/\D/g, "") : null,
       bio: data.bio,
       avatar_url: data.avatarUrl || null,
       twitter_url: data.twitterUrl || null,
@@ -49,10 +53,19 @@ export async function saveSettings(values: SettingsValues): Promise<SaveResult> 
     { onConflict: "id" },
   );
 
-  if (error) return { ok: false, message: error.message };
+  if (error) {
+    if (/does not exist/i.test(error.message)) {
+      return {
+        ok: false,
+        message:
+          "The phone/WhatsApp columns are missing. Run database migration 008_admin_catalog.sql first.",
+      };
+    }
+    return { ok: false, message: error.message };
+  }
 
-  revalidatePath("/");
-  revalidatePath("/about");
+  // Footer and contact details appear in the shared layout, so refresh it all.
+  revalidatePath("/", "layout");
   revalidatePath("/admin");
 
   return { ok: true, message: "Settings saved." };

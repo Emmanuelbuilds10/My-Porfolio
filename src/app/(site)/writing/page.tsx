@@ -13,12 +13,14 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { HERO_ART } from "@/lib/hero-image";
 import { buildQueryHref, firstParam, PAGE_SIZE, parsePage } from "@/lib/pagination";
 import { getCategories, getFeaturedPost, getPosts } from "@/lib/queries";
+import { pageOpenGraph } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Writing",
   description: site.writingHeroSubtitle,
   alternates: { canonical: "/writing" },
+  openGraph: pageOpenGraph("Writing", site.writingHeroSubtitle, "/writing"),
 };
 
 interface WritingPageProps {

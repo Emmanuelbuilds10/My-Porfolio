@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalShell } from "@/components/content/LegalShell";
 import { legal } from "@/lib/legal";
+import { pageOpenGraph } from "@/lib/seo";
 import { site } from "@/lib/site";
+
+const DESCRIPTION = `The terms for using ${site.name}'s portfolio site, including what is and is not offered here.`;
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
-  description: `The terms for using ${site.name}'s portfolio site, including what is and is not offered here.`,
+  description: DESCRIPTION,
   alternates: { canonical: "/terms" },
+  openGraph: pageOpenGraph("Terms & Conditions", DESCRIPTION, "/terms"),
   robots: { index: true, follow: true },
 };
 

@@ -3,29 +3,28 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { CoverImage } from "@/components/ui/CoverImage";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
-import { site, testimonials } from "@/lib/site";
+import { site, type Testimonial } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
  * Landing testimonials carousel.
  *
  * A single keyed card swapped by prev/next; the live region announces the new
- * quote to screen readers. Client-side because it holds the active index —
- * the copy itself comes from `site.ts` (there is no testimonials table yet).
+ * quote to screen readers. Only testimonials published in the admin are passed
+ * in; with none the section renders nothing.
  */
-export function Testimonials() {
+export function Testimonials({ items }: { items: Testimonial[] }) {
   const [index, setIndex] = useState(0);
-  const count = testimonials.length;
-  const current = testimonials[index];
+  const count = items.length;
+  const current = items[index];
 
   function go(delta: number) {
     setIndex((value) => (value + delta + count) % count);
   }
 
-  // Nothing to show until real quotes are supplied — the section renders
-  // itself out of the page rather than leaving an empty shell behind.
   if (count === 0) return null;
 
   return (
@@ -47,13 +46,25 @@ export function Testimonials() {
           >
             <div
               className={cn(
-                "grid min-h-[220px] place-items-center",
+                "relative grid min-h-[220px] place-items-center overflow-hidden",
                 "bg-[radial-gradient(120%_100%_at_20%_0%,var(--color-accent-soft),transparent_65%)]",
               )}
             >
-              <span aria-hidden className="font-serif text-6xl text-fg/70">
-                {current.name.trim().charAt(0)}
-              </span>
+              {current.avatarUrl ? (
+                <div className="absolute inset-0">
+                  <CoverImage
+                    src={current.avatarUrl}
+                    alt={`Portrait of ${current.name}`}
+                    ratio="square"
+                    sizes="260px"
+                    className="h-full w-full rounded-none"
+                  />
+                </div>
+              ) : (
+                <span aria-hidden className="font-serif text-6xl text-fg/70">
+                  {current.name.trim().charAt(0)}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col justify-center p-6 md:p-12">
