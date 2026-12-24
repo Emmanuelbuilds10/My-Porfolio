@@ -5,17 +5,38 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
 import { getPublicPackages } from "@/lib/catalog";
-import { pricingNote, type Package } from "@/lib/services";
+import type { Package } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
-/** Handover items, limits and exclusions for one package. */
+/** number of headline inclusions shown before "more details". */
+const HEADLINE_FEATURES = 3;
+
+/** Remaining inclusions, handover items, limits and exclusions for one package. */
 function PackageDetails({ item }: { item: Package }) {
+  const extraFeatures = item.features.slice(HEADLINE_FEATURES);
+
   return (
     <div className="space-y-4">
-      <div>
-        <h4 className="text-[11px] font-medium tracking-[0.1em] text-accent-text uppercase">
+      {extraFeatures.length > 0 ? (
+        <div>
+          <h5 className="text-[11px] font-medium tracking-[0.1em] text-faint uppercase">
+            More inclusions
+          </h5>
+          <ul className="mt-2.5 space-y-2">
+            {extraFeatures.map((feature) => (
+              <li key={feature} className="flex items-start gap-2.5 text-xs leading-6 text-muted">
+                <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent-text" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="border-t border-line pt-4">
+        <h5 className="text-[11px] font-medium tracking-[0.1em] text-faint uppercase">
           What you receive
-        </h4>
+        </h5>
         <ul className="mt-2.5 space-y-2">
           {item.receives.map((entry) => (
             <li key={entry} className="flex items-start gap-2.5 text-xs leading-6 text-muted">
@@ -27,9 +48,7 @@ function PackageDetails({ item }: { item: Package }) {
       </div>
 
       <div className="border-t border-line pt-4">
-        <h4 className="text-[11px] font-medium tracking-[0.1em] text-faint uppercase">
-          Limits
-        </h4>
+        <h5 className="text-[11px] font-medium tracking-[0.1em] text-faint uppercase">Limits</h5>
         <ul className="mt-2.5 space-y-2">
           {item.limits.map((limit) => (
             <li key={limit} className="flex items-start gap-2.5 text-xs leading-6 text-muted">
@@ -41,9 +60,9 @@ function PackageDetails({ item }: { item: Package }) {
       </div>
 
       <div className="border-t border-line pt-4">
-        <h4 className="text-[11px] font-medium tracking-[0.1em] text-faint uppercase">
+        <h5 className="text-[11px] font-medium tracking-[0.1em] text-faint uppercase">
           Not included
-        </h4>
+        </h5>
         <ul className="mt-2.5 space-y-2">
           {item.excludes.map((entry) => (
             <li key={entry} className="flex items-start gap-2.5 text-xs leading-6 text-muted">
@@ -62,33 +81,33 @@ export async function PackagesSection() {
   const packages = await getPublicPackages();
 
   return (
-    <section id="packages" className="mt-section scroll-mt-24">
+    <section id="packages" className="mt-10 scroll-mt-24 md:mt-14">
       <Container>
-        <div className="grid gap-6 md:grid-cols-2 md:items-start">
+        <div className="grid gap-3 md:grid-cols-2 md:items-end md:gap-4">
           <div>
             <Eyebrow>Packages</Eyebrow>
-            <h2 className="mt-4 max-w-[520px] font-serif text-[clamp(1.6rem,3.2vw,2.3rem)] leading-[1.15] text-fg">
+            <h2 className="mt-2.5 max-w-[520px] font-serif text-[clamp(1.5rem,3.2vw,2.3rem)] leading-[1.15] text-fg">
               Clear starting prices for common website projects.
             </h2>
           </div>
-          <p className="text-sm leading-7 text-muted md:max-w-[380px] md:justify-self-end md:pt-2 md:text-right">
+          <p className="text-sm leading-6 text-muted md:max-w-[380px] md:justify-self-end md:text-right">
             Pick a package as a starting point. Every project gets a written quote that
             confirms the pages, features, timeline and number of revision rounds.
           </p>
         </div>
 
         {packages.length === 0 ? (
-          <p className="mt-stack rounded-card border border-line bg-veil px-5 py-8 text-center text-sm text-muted">
+          <p className="mt-8 rounded-card border border-line bg-veil px-5 py-8 text-center text-sm text-muted">
             Packages are being updated. Get in touch for a current quote.
           </p>
         ) : null}
 
-        <div className="mt-stack grid gap-card md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-stack grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
           {packages.map((item, index) => (
-            <Reveal key={item.id} delay={(index % 3) * 80} className="h-full">
+            <Reveal key={item.id} delay={(index % 3) * 70} className="h-full">
               <article
                 className={cn(
-                  "flex h-full flex-col rounded-card border bg-veil p-6 md:p-7",
+                  "flex h-full flex-col rounded-card border bg-veil p-4 md:p-6",
                   item.highlighted ? "border-accent/70 shadow-card" : "border-line",
                 )}
               >
@@ -107,9 +126,11 @@ export async function PackagesSection() {
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
+                <p className="mt-2 text-xs leading-5 text-muted md:text-sm md:leading-6">
+                  {item.description}
+                </p>
 
-                <p className="mt-6 font-serif text-2xl leading-tight text-fg">
+                <p className="mt-3 font-serif text-2xl leading-tight text-fg md:mt-4">
                   {item.custom ? (
                     item.priceNgn
                   ) : (
@@ -124,28 +145,22 @@ export async function PackagesSection() {
                   {item.custom ? "Priced after a discovery call" : "Starting price"}
                 </p>
 
-                <div className="mt-6 flex-1">
-                  <h4 className="text-[11px] font-medium tracking-[0.1em] text-accent-text uppercase">
-                    Included
-                  </h4>
-                  <ul className="mt-3 space-y-2">
-                    {item.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2.5 text-sm leading-6 text-muted">
-                        <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent-text" />
+                <div className="mt-4 flex-1 md:mt-5">
+                  <ul className="space-y-1.5 md:space-y-2">
+                    {item.features.slice(0, HEADLINE_FEATURES).map((feature) => (
+                      <li
+                        key={feature}
+                        className="flex items-start gap-2.5 text-xs leading-5 text-muted md:text-sm md:leading-6"
+                      >
+                        <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-accent-text md:mt-1" />
                         {feature}
                       </li>
                     ))}
                   </ul>
 
-                  {/* Desktop and tablet: full details stay visible. */}
-                  <div className="mt-5 hidden border-t border-line pt-5 md:block">
-                    <PackageDetails item={item} />
-                  </div>
-
-                  {/* Mobile: keep the card short; the details open on tap. */}
-                  <details className="group mt-5 border-t border-line pt-5 md:hidden">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-accent-text [&::-webkit-details-marker]:hidden">
-                      What you receive, limits and exclusions
+                  <details className="group mt-4 border-t border-line pt-4 md:mt-5 md:pt-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-0.5 text-xs font-medium text-accent-text md:text-sm [&::-webkit-details-marker]:hidden">
+                      More inclusions, limits and exclusions
                       <ChevronDown
                         aria-hidden
                         className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
@@ -160,7 +175,7 @@ export async function PackagesSection() {
                 <ButtonLink
                   href={`/contact?service=${item.serviceSlug}`}
                   variant={item.highlighted ? "primary" : "secondary"}
-                  className="mt-7"
+                  className="mt-4 md:mt-5"
                   fullWidth
                 >
                   Request a quote
@@ -170,10 +185,6 @@ export async function PackagesSection() {
             </Reveal>
           ))}
         </div>
-
-        <p className="mt-6 rounded-card border border-line bg-veil px-5 py-4 text-xs leading-6 text-muted">
-          {pricingNote}
-        </p>
       </Container>
     </section>
   );

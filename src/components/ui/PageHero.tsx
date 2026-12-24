@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BackdropImage } from "@/components/ui/BackdropImage";
 import { Container } from "@/components/ui/Container";
 import { HERO_IMAGE } from "@/lib/hero-image";
@@ -6,6 +7,10 @@ import { cn } from "@/lib/utils";
 interface PageHeroProps {
   title: string;
   subtitle?: string;
+  /** Shorter banner for pages that need to reach the content sooner. */
+  compact?: boolean;
+  /** Optional call-to-action row under the subtitle. */
+  action?: ReactNode;
   /**
    * Full-bleed backdrop the copy sits on. Defaults to the site-wide
    * `HERO_IMAGE` (the admin-editable `NEXT_PUBLIC_HERO_IMAGE_URL` when set).
@@ -32,6 +37,8 @@ interface PageHeroProps {
 export function PageHero({
   title,
   subtitle,
+  compact = false,
+  action,
   imageUrl,
   uppercaseTitle = false,
   priority = false,
@@ -42,7 +49,8 @@ export function PageHero({
   return (
     <section
       className={cn(
-        "relative isolate flex h-[300px] w-full items-center overflow-hidden md:h-[400px]",
+        "relative isolate flex w-full items-center overflow-hidden",
+        compact ? "min-h-[260px] py-10 md:min-h-[320px]" : "h-[300px] md:h-[400px]",
         className,
       )}
     >
@@ -73,6 +81,9 @@ export function PageHero({
         </h1>
         {subtitle ? (
           <p className="mx-auto mt-4 max-w-[560px] text-sm text-fg md:text-base">{subtitle}</p>
+        ) : null}
+        {action ? (
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">{action}</div>
         ) : null}
       </Container>
     </section>
