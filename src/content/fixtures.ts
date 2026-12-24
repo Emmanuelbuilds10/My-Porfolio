@@ -618,10 +618,10 @@ export const siteSettings: SiteSettings = {
   email: "emmanueluwadiegwu10@gmail.com",
   phone: "+234 8142 052 254",
   whatsappNumber: "2348142052254",
-  twitterUrl: "https://twitter.com/emmanuel",
-  githubUrl: "https://github.com/emmanuel",
+  twitterUrl: "https://x.com/emmanuelbuilds_",
+  githubUrl: "https://github.com/Emmanuelbuilds10",
   dribbbleUrl: "https://dribbble.com/Skyezkreative",
-  linkedinUrl: "https://www.linkedin.com/in/emmanuel",
+  linkedinUrl: "https://www.linkedin.com/in/skyezdigitals",
 };
 
 /** Site-wide hero artwork — one file, used by every PageHero. */

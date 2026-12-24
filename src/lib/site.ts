@@ -72,10 +72,10 @@ export const site = {
   sayHelloBody:
     "Tell me what you need and what you want your website to do. I will reply with clear next steps.",
   email: "emmanueluwadiegwu10@gmail.com",
-  twitterUrl: "https://twitter.com/emmanuel",
-  githubUrl: "https://github.com/emmanuel",
+  twitterUrl: "https://x.com/emmanuelbuilds_",
+  githubUrl: "https://github.com/Emmanuelbuilds10",
   dribbbleUrl: "https://dribbble.com/Skyezkreative",
-  linkedinUrl: "https://www.linkedin.com/in/emmanuel",
+  linkedinUrl: "https://www.linkedin.com/in/skyezdigitals",
 } as const;
 
 /** Build a WhatsApp chat link, optionally with a pre-filled message. */
@@ -126,11 +126,9 @@ export const navLinks = [
   { href: "/services", label: "Services" },
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
+  { href: "/writing", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ] as const;
-
-/** Extra links shown in the footer beside the main navigation. */
-export const footerSecondaryLinks = [{ href: "/writing", label: "Blog" }] as const;
 
 /** The skill chips floating around the hero portrait. */
 export const heroSkills = [

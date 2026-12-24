@@ -50,6 +50,17 @@ const nextConfig: NextConfig = {
   // production. Local `next dev` still maps normally.
   productionBrowserSourceMaps: false,
   images: {
+    // AVIF first: it is roughly 20–30% smaller than WebP at the same quality,
+    // and browsers that cannot read it fall back to the WebP entry.
+    formats: ["image/avif", "image/webp"],
+    // Optimised covers rarely change, and admin uploads get a new URL each
+    // time, so a long cache is safe and removes repeat optimisation work.
+    minimumCacheTTL: 2678400,
+    // Fewer widths than the defaults. The site never renders a cover wider
+    // than ~1240px, so the 2048/3840 steps only made every `srcset` longer
+    // without any visitor ever downloading them.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [48, 96, 192, 256, 384],
     remotePatterns: [
       // Seed covers + any cover pasted as a URL. Admin uploads land on
       // Supabase Storage (<project>.supabase.co) — wildcarded below.

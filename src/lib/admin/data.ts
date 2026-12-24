@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { contentSelect } from "@/lib/content-columns";
 import { isSupabaseConfigured, type PagedResult } from "@/lib/queries";
 import { isServiceConfigured, createServiceClient } from "@/lib/supabase/admin";
@@ -683,7 +684,7 @@ export interface AdminLandingImage {
  * `cookies()`, which would silently opt the entire homepage out of static
  * rendering and make every visit wait on a live database round trip.
  */
-export async function listLandingImages(): Promise<AdminLandingImage[]> {
+export const listLandingImages = cache(async (): Promise<AdminLandingImage[]> => {
   if (!isSupabaseConfigured()) return DEMO_LANDING_IMAGES;
 
   const { data, error } = await createPublicClient()
@@ -702,7 +703,7 @@ export async function listLandingImages(): Promise<AdminLandingImage[]> {
     alt: row.alt,
     order: row.sort_order,
   }));
-}
+});
 
 export async function getLandingImageCount(): Promise<number> {
   if (!isSupabaseConfigured()) return DEMO_LANDING_IMAGES.length;

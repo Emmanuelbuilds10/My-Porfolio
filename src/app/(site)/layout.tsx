@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { getSiteSettings } from "@/lib/queries";
+import { site } from "@/lib/site";
 
 /**
  * Chrome for every public page. The admin lives outside this group so it can
@@ -8,7 +10,13 @@ import { Footer } from "@/components/layout/Footer";
  *
  * Phase 5 wraps `{children}` in the Framer Motion page transition.
  */
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const settings = await getSiteSettings();
+  // The mobile drawer and the footer must show the same profiles. Use the
+  // admin-managed URLs when present, and the site defaults otherwise.
+  const twitterUrl = (settings ? settings.twitterUrl : site.twitterUrl) || site.twitterUrl;
+  const githubUrl = (settings ? settings.githubUrl : site.githubUrl) || site.githubUrl;
+
   return (
     <>
       <a
@@ -17,7 +25,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar twitterUrl={twitterUrl} githubUrl={githubUrl} />
       <main id="main" className="flex-1">
         {children}
       </main>

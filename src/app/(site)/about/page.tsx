@@ -7,7 +7,9 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
 import { FactCard } from "@/components/content/FactCard";
+import { JsonLd } from "@/components/content/JsonLd";
 import { getFacts, getSiteSettings } from "@/lib/queries";
+import { aboutPageJsonLd } from "@/lib/structured-data";
 import { pageOpenGraph } from "@/lib/seo";
 import { site, whatsappUrl } from "@/lib/site";
 
@@ -71,6 +73,7 @@ export default async function AboutPage() {
 
   return (
     <Container className="pb-section">
+      <JsonLd data={aboutPageJsonLd(settings)} />
       <div className="max-w-[760px] pt-12 md:pt-16">
         <Reveal delay={0}>
           <div className="flex items-center gap-4">

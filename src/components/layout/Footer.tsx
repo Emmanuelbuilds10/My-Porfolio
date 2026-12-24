@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { DribbbleIcon, GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/icons";
 import { legal } from "@/lib/legal";
 import { getSiteSettings } from "@/lib/queries";
-import { footerSecondaryLinks, footerWordmark, navLinks, site, whatsappUrl } from "@/lib/site";
+import { footerWordmark, navLinks, site, whatsappUrl } from "@/lib/site";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -71,7 +71,7 @@ export async function Footer() {
           <nav aria-label="Footer">
             <h2 className="text-sm font-semibold text-fg">Quick Navigation</h2>
             <ul className="mt-4 space-y-2.5">
-              {[...navLinks, ...footerSecondaryLinks].map((link) => (
+              {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={linkClasses}>
                     {link.label}

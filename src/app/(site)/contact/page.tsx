@@ -45,7 +45,7 @@ export default async function ContactPage({
 }) {
   const params = await searchParams;
   const defaultService = firstParam(params.service).trim();
-  const settings = await getSiteSettings();
+  const [settings, services] = await Promise.all([getSiteSettings(), getPublicServices()]);
 
   const email = settings?.email || site.email;
   const location = settings?.location || site.location;
@@ -59,7 +59,6 @@ export default async function ContactPage({
     "Hi Emmanuel, I would like to talk about a website project.",
     whatsappNumber,
   );
-  const services = await getPublicServices();
   const serviceOptions = services.map((service) => ({
     slug: service.slug,
     title: service.title,

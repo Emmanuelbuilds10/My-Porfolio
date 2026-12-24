@@ -47,8 +47,11 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
   const q = firstParam(params.q).trim();
   const page = parsePage(params.page);
 
-  const techFilters = await getTechFilters();
-  let result = await getProjects({ tech, status, q, page, pageSize: PAGE_SIZE });
+  const [techFilters, initialResult] = await Promise.all([
+    getTechFilters(),
+    getProjects({ tech, status, q, page, pageSize: PAGE_SIZE }),
+  ]);
+  let result = initialResult;
   if (result.total > 0 && page > result.totalPages) {
     result = await getProjects({
       tech,

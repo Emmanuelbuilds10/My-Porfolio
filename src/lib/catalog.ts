@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/queries";
 import { createPublicClient } from "@/lib/supabase/server";
 import {
@@ -86,7 +87,7 @@ function mapTestimonial(row: TestimonialRow): Testimonial {
   };
 }
 
-export async function getPublicServices(): Promise<Service[]> {
+export const getPublicServices = cache(async (): Promise<Service[]> => {
   if (!isSupabaseConfigured()) return fallbackServices;
 
   const { data, error } = await createPublicClient()
@@ -103,9 +104,9 @@ export async function getPublicServices(): Promise<Service[]> {
     return fallbackServices;
   }
   return (data ?? []).map(mapService);
-}
+});
 
-export async function getPublicPackages(): Promise<Package[]> {
+export const getPublicPackages = cache(async (): Promise<Package[]> => {
   if (!isSupabaseConfigured()) return fallbackPackages;
 
   const { data, error } = await createPublicClient()
@@ -122,9 +123,9 @@ export async function getPublicPackages(): Promise<Package[]> {
     return fallbackPackages;
   }
   return (data ?? []).map(mapPackage);
-}
+});
 
-export async function getPublicCarePlans(): Promise<CarePlan[]> {
+export const getPublicCarePlans = cache(async (): Promise<CarePlan[]> => {
   if (!isSupabaseConfigured()) return fallbackCarePlans;
 
   const { data, error } = await createPublicClient()
@@ -141,9 +142,9 @@ export async function getPublicCarePlans(): Promise<CarePlan[]> {
     return fallbackCarePlans;
   }
   return (data ?? []).map(mapCarePlan);
-}
+});
 
-export async function getPublicTestimonials(): Promise<Testimonial[]> {
+export const getPublicTestimonials = cache(async (): Promise<Testimonial[]> => {
   if (!isSupabaseConfigured()) return fallbackTestimonials;
 
   const { data, error } = await createPublicClient()
@@ -158,10 +159,10 @@ export async function getPublicTestimonials(): Promise<Testimonial[]> {
     return fallbackTestimonials;
   }
   return (data ?? []).map(mapTestimonial);
-}
+});
 
 /** Public service lookup for the contact form and service detail pages. */
-export async function getPublicService(slug: string): Promise<Service | undefined> {
+export const getPublicService = cache(async (slug: string): Promise<Service | undefined> => {
   const all = await getPublicServices();
   return all.find((service) => service.slug === slug);
-}
+});

@@ -28,7 +28,7 @@ export function FeaturedPost({ post, className }: FeaturedPostProps) {
         alt={`Cover for “${post.title}”`}
         ratio="featured"
         priority
-        sizes="(min-width: 768px) 46vw, 100vw"
+        sizes="(min-width: 1240px) 560px, (min-width: 768px) 45vw, calc(100vw - 3rem)"
       />
 
       <div>

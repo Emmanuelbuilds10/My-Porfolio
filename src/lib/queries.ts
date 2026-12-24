@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { contentSelect } from "@/lib/content-columns";
 import { createPublicClient } from "@/lib/supabase/server";
 import type {
@@ -112,7 +113,7 @@ export function isSupabaseConfigured() {
 // Blog queries (type = 'post')
 // ---------------------------------------------------------------------------
 
-export async function getFeaturedPost(): Promise<ContentItem | null> {
+export const getFeaturedPost = cache(async (): Promise<ContentItem | null> => {
   if (!isSupabaseConfigured()) return demoGetFeaturedPost();
 
   const { data, error } = await client()
@@ -130,9 +131,9 @@ export async function getFeaturedPost(): Promise<ContentItem | null> {
     return null;
   }
   return data?.length ? mapRow(data[0]) : null;
-}
+});
 
-export async function getLatestPosts(limit = 6): Promise<ContentItem[]> {
+export const getLatestPosts = cache(async (limit = 6): Promise<ContentItem[]> => {
   if (!isSupabaseConfigured()) return demoGetLatestPosts(limit);
 
   const { data, error } = await client()
@@ -149,7 +150,7 @@ export async function getLatestPosts(limit = 6): Promise<ContentItem[]> {
     return [];
   }
   return (data ?? []).map(mapRow);
-}
+});
 
 export interface GetPostsOptions {
   category?: string;
@@ -275,7 +276,7 @@ export interface CategoryWithCount extends Category {
 }
 
 /** Every category with its published-post count (zero-count ones included). */
-export async function getCategories(): Promise<CategoryWithCount[]> {
+export const getCategories = cache(async (): Promise<CategoryWithCount[]> => {
   if (!isSupabaseConfigured()) return demoGetCategories();
 
   const { data, error } = await client()
@@ -299,7 +300,7 @@ export async function getCategories(): Promise<CategoryWithCount[]> {
     slug: row.slug,
     postCount: row.content?.[0]?.count ?? 0,
   }));
-}
+});
 
 // ---------------------------------------------------------------------------
 // Project queries (type = 'project')
@@ -371,7 +372,7 @@ export async function getProjectBySlug(slug: string): Promise<ContentItem | null
   return mapRow(data[0]);
 }
 
-export async function getFeaturedProjects(limit = 2): Promise<ContentItem[]> {
+export const getFeaturedProjects = cache(async (limit = 2): Promise<ContentItem[]> => {
   if (!isSupabaseConfigured()) return demoGetFeaturedProjects(limit);
 
   const { data, error } = await client()
@@ -389,7 +390,7 @@ export async function getFeaturedProjects(limit = 2): Promise<ContentItem[]> {
     return [];
   }
   return (data ?? []).map(mapRow);
-}
+});
 
 export interface TechFilter {
   tech: string;
@@ -397,7 +398,7 @@ export interface TechFilter {
 }
 
 /** Distinct tech_stack values with published-project counts, most used first. */
-export async function getTechFilters(): Promise<TechFilter[]> {
+export const getTechFilters = cache(async (): Promise<TechFilter[]> => {
   if (!isSupabaseConfigured()) return demoGetTechFilters();
 
   const { data, error } = await client()
@@ -423,7 +424,7 @@ export async function getTechFilters(): Promise<TechFilter[]> {
   return [...counts.entries()]
     .map(([tech, count]) => ({ tech, count }))
     .sort((a, b) => b.count - a.count || a.tech.localeCompare(b.tech));
-}
+});
 
 /** Related projects ranked by the most overlap in tech_stack. */
 export async function getRelatedProjects(
@@ -464,7 +465,7 @@ export async function getRelatedProjects(
 }
 
 /** Slugs of every published post — powers generateStaticParams. */
-export async function getPublishedPostSlugs(): Promise<string[]> {
+export const getPublishedPostSlugs = cache(async (): Promise<string[]> => {
   if (!isSupabaseConfigured()) return demoGetPublishedPostSlugs();
 
   const { data, error } = await client()
@@ -479,10 +480,10 @@ export async function getPublishedPostSlugs(): Promise<string[]> {
     return [];
   }
   return (data ?? []).map((row) => row.slug);
-}
+});
 
 /** Slugs of every published project — powers generateStaticParams. */
-export async function getPublishedProjectSlugs(): Promise<string[]> {
+export const getPublishedProjectSlugs = cache(async (): Promise<string[]> => {
   if (!isSupabaseConfigured()) return demoGetPublishedProjectSlugs();
 
   const { data, error } = await client()
@@ -497,13 +498,13 @@ export async function getPublishedProjectSlugs(): Promise<string[]> {
     return [];
   }
   return (data ?? []).map((row) => row.slug);
-}
+});
 
 // ---------------------------------------------------------------------------
 // Shared content: settings, facts
 // ---------------------------------------------------------------------------
 
-export async function getSiteSettings(): Promise<SiteSettings | null> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
   if (!isSupabaseConfigured()) return demoGetSiteSettings();
 
   const { data, error } = await client()
@@ -535,9 +536,9 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     dribbbleUrl: row.behance_url ?? "",
     linkedinUrl: (row as SiteSettingsRow).linkedin_url ?? "",
   };
-}
+});
 
-export async function getFacts(): Promise<Fact[]> {
+export const getFacts = cache(async (): Promise<Fact[]> => {
   if (!isSupabaseConfigured()) return demoGetFacts();
 
   const { data, error } = await client()
@@ -558,4 +559,4 @@ export async function getFacts(): Promise<Fact[]> {
     value: row.value,
     order: row.sort_order,
   }));
-}
+});

@@ -33,8 +33,12 @@ export default async function WritingPage({ searchParams }: WritingPageProps) {
   const q = firstParam(params.q).trim();
   const page = parsePage(params.page);
 
-  const [categories, featured] = await Promise.all([getCategories(), getFeaturedPost()]);
-  let result = await getPosts({ category, q, page, pageSize: PAGE_SIZE });
+  const [categories, featured, initialResult] = await Promise.all([
+    getCategories(),
+    getFeaturedPost(),
+    getPosts({ category, q, page, pageSize: PAGE_SIZE }),
+  ]);
+  let result = initialResult;
   // `?page=` beyond the last page: refetch inside the real range instead of
   // rendering an empty grid.
   if (result.total > 0 && page > result.totalPages) {

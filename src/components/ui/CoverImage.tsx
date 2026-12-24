@@ -43,7 +43,7 @@ export function CoverImage({
   src,
   alt,
   ratio = "card",
-  sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
+  sizes = "(min-width: 1280px) 375px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, calc(100vw - 3rem)",
   priority = false,
   className,
 }: CoverImageProps) {

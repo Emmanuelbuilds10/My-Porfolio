@@ -83,9 +83,15 @@ export const metadata: Metadata = {
     template: `%s — ${site.name}`,
   },
   description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
   openGraph: pageOpenGraph(`${site.name} — ${site.role}`, site.description, "/"),
   twitter: {
     card: "summary_large_image",
+    site: "@emmanuelbuilds_",
+    creator: "@emmanuelbuilds_",
   },
   robots: { index: true, follow: true },
 };

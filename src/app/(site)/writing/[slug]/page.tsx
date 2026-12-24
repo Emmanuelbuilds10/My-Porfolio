@@ -11,6 +11,7 @@ import { ContentGallery } from "@/components/content/ContentGallery";
 import { Markdown } from "@/components/content/Markdown";
 import { PostCard } from "@/components/content/PostCard";
 import { AuthorCard } from "@/components/content/AuthorCard";
+import { JsonLd } from "@/components/content/JsonLd";
 import { ContactOnXButton, CopyLinkButton } from "@/components/content/DetailActions";
 import { formatPostMeta } from "@/lib/format";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/lib/queries";
 import { defaultOgImage } from "@/lib/seo";
 import { site, xContactUrl } from "@/lib/site";
+import { breadcrumbJsonLd, postJsonLd } from "@/lib/structured-data";
 
 /** ISR: a published post re-renders at most once a minute. */
 export const revalidate = 60;
@@ -50,12 +52,15 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     title: post.title,
     description: post.excerpt,
     alternates: { canonical: path },
+    authors: [{ name: site.name, url: site.url }],
     openGraph: {
       type: "article",
       title: post.title,
       description: post.excerpt,
       url: path,
       publishedTime: post.publishedAt ?? undefined,
+      modifiedTime: post.updatedAt,
+      authors: [site.name],
       images: post.coverImageUrl
         ? [{ url: post.coverImageUrl, alt: post.title }]
         : [defaultOgImage],
@@ -76,6 +81,14 @@ export default async function PostPage({ params }: PostPageProps) {
 
   return (
     <article className="pb-section">
+      <JsonLd data={postJsonLd(post, settings)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/writing" },
+          { name: post.title, path: `/writing/${post.slug}` },
+        ])}
+      />
       <Container>
         <div className="max-w-[760px] pt-16">
           <Link

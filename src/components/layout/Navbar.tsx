@@ -27,7 +27,7 @@ function isActive(pathname: string, href: string) {
  * header they anchor to the viewport again, so the closed drawer no longer
  * causes horizontal page scroll.
  */
-export function Navbar() {
+export function Navbar({ twitterUrl, githubUrl }: { twitterUrl: string; githubUrl: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -76,7 +76,7 @@ export function Navbar() {
             {site.name}
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-7 md:flex lg:gap-9">
+          <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-9">
             {navLinks.map((link) => {
               const active = isActive(pathname, link.href);
               return (
@@ -177,7 +177,7 @@ export function Navbar() {
 
         <div className="mt-auto flex items-center gap-5 border-t border-line pt-6">
           <a
-            href={site.twitterUrl}
+            href={twitterUrl}
             target="_blank"
             rel="noreferrer noopener"
             className="text-muted transition-colors hover:text-accent-text"
@@ -186,7 +186,7 @@ export function Navbar() {
             <span className="sr-only">Twitter</span>
           </a>
           <a
-            href={site.githubUrl}
+            href={githubUrl}
             target="_blank"
             rel="noreferrer noopener"
             className="text-muted transition-colors hover:text-accent-text"

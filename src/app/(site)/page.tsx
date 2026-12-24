@@ -6,10 +6,14 @@ import { WhyWork } from "@/components/content/WhyWork";
 import { HowItWorks } from "@/components/content/HowItWorks";
 import { CarePlansIntro } from "@/components/content/CarePlansIntro";
 import { Testimonials } from "@/components/content/Testimonials";
+import { LatestWriting } from "@/components/content/LatestWriting";
 import { FinalCta } from "@/components/content/FinalCta";
+import { JsonLd } from "@/components/content/JsonLd";
 import { getPublicTestimonials } from "@/lib/catalog";
+import { getSiteSettings } from "@/lib/queries";
 import { pageOpenGraph } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { websiteJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   // `absolute` opts out of the root layout's `%s — Emmanuel Builds` template.
@@ -25,10 +29,14 @@ export const metadata: Metadata = {
  * published testimonials and a closing enquiry call to action.
  */
 export default async function HomePage() {
-  const testimonials = await getPublicTestimonials();
+  const [testimonials, settings] = await Promise.all([
+    getPublicTestimonials(),
+    getSiteSettings(),
+  ]);
 
   return (
     <>
+      <JsonLd data={websiteJsonLd(settings)} />
       <PortfolioHero />
       <SelectedWork />
       <ServicesOverview />
@@ -36,6 +44,7 @@ export default async function HomePage() {
       <HowItWorks />
       <CarePlansIntro />
       <Testimonials items={testimonials} />
+      <LatestWriting />
       <FinalCta />
     </>
   );

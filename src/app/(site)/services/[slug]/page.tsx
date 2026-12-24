@@ -7,10 +7,12 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceIcon } from "@/components/content/ServiceIcon";
+import { JsonLd } from "@/components/content/JsonLd";
 import { getPublicServices } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/queries";
 import { defaultOgImage } from "@/lib/seo";
 import { site, whatsappUrl } from "@/lib/site";
+import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/structured-data";
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -57,6 +59,14 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
   return (
     <article className="pb-section">
+      <JsonLd data={serviceJsonLd(service)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+          { name: service.title, path: `/services/${service.slug}` },
+        ])}
+      />
       <Container>
         <div className="max-w-[760px] pt-12 md:pt-16">
           <Link

@@ -13,6 +13,7 @@ import { Markdown } from "@/components/content/Markdown";
 import { ProjectCard } from "@/components/content/ProjectCard";
 import { StatusPill } from "@/components/content/StatusPill";
 import { AuthorCard } from "@/components/content/AuthorCard";
+import { JsonLd } from "@/components/content/JsonLd";
 import { ContactOnXButton, CopyLinkButton } from "@/components/content/DetailActions";
 import { GithubIcon } from "@/components/icons";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/lib/queries";
 import { defaultOgImage } from "@/lib/seo";
 import { site, xContactUrl } from "@/lib/site";
+import { breadcrumbJsonLd, projectJsonLd } from "@/lib/structured-data";
 
 /** ISR: a published project re-renders at most once a minute. */
 export const revalidate = 60;
@@ -52,6 +54,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     title: project.title,
     description: project.excerpt,
     alternates: { canonical: path },
+    authors: [{ name: site.name, url: site.url }],
     openGraph: {
       type: "website",
       title: project.title,
@@ -78,6 +81,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <article className="pb-section">
+      <JsonLd data={projectJsonLd(project, settings)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+          { name: project.title, path: `/projects/${project.slug}` },
+        ])}
+      />
       <Container>
         <div className="max-w-[760px] pt-16">
           <Link
