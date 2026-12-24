@@ -140,7 +140,16 @@ export function demoGetProjects({
   if (tech) items = items.filter((project) => project.techStack.includes(tech));
   if (status) items = items.filter((project) => project.projectStatus === status);
   if (q) items = items.filter((project) => matches(project, q));
-  return paginate(items.sort(byPublishedDesc), page, pageSize);
+  const statusRank = { live: 0, "in-progress": 1, archived: 2 } as const;
+  return paginate(
+    items.sort(
+      (a, b) =>
+        (a.projectStatus ? statusRank[a.projectStatus] : 3) -
+          (b.projectStatus ? statusRank[b.projectStatus] : 3) || byPublishedDesc(a, b),
+    ),
+    page,
+    pageSize,
+  );
 }
 
 export function demoGetProjectBySlug(slug: string): ContentItem | null {

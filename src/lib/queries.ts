@@ -337,7 +337,9 @@ export async function getProjects({
     query = query.or(`title.ilike.${needle},excerpt.ilike.${needle}`);
   }
 
+  // Enum order is live, in-progress, archived — so ascending puts live first.
   query = query
+    .order("project_status", { ascending: true, nullsFirst: false })
     .order("published_at", { ascending: false })
     .range((page - 1) * pageSize, page * pageSize - 1);
 
