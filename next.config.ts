@@ -68,6 +68,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
+  async redirects() {
+    return [
+      // Retired package slugs. The Booking service page stays live.
+      { source: "/services/business-plus", destination: "/services", permanent: true },
+      { source: "/packages/business-plus", destination: "/services", permanent: true },
+      { source: "/packages/booking-systems", destination: "/services", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

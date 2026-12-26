@@ -116,6 +116,8 @@ export interface ServicePackageRow {
   name: string;
   price_ngn: string;
   price_usd: string;
+  /** Added by migration 009; optional until then. */
+  delivery?: string;
   is_from: boolean;
   is_custom: boolean;
   description: string;
@@ -125,6 +127,15 @@ export interface ServicePackageRow {
   excludes: string[];
   service_slug: string | null;
   is_highlighted: boolean;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface ServiceAddonRow {
+  id: string;
+  name: string;
+  price: string;
+  group_key: "general" | "ecommerce" | "custom";
   sort_order: number;
   is_published: boolean;
 }

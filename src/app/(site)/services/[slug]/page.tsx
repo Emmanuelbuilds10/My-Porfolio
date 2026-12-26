@@ -86,6 +86,19 @@ export default async function ServicePage({ params }: ServicePageProps) {
           </h1>
           <p className="mt-5 text-base leading-8 text-muted">{service.tagline}</p>
 
+          {service.slug === "booking-systems" ? (
+            <div className="mt-6 rounded-card border border-accent/40 bg-accent-soft px-4 py-3 text-sm leading-6 text-body">
+              Online booking is also available as an add-on to the{" "}
+              <Link
+                href="/services#packages"
+                className="font-medium text-accent-text underline underline-offset-2 transition-colors hover:text-fg"
+              >
+                Business Website package
+              </Link>
+              . See the add-ons table for the booking add-on price.
+            </div>
+          ) : null}
+
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <ButtonLink href={`/contact?service=${service.slug}`} size="lg">
               Request a quote

@@ -233,6 +233,8 @@ export interface Package {
   limits: string[];
   /** Work and costs not covered by the package. */
   excludes: string[];
+  /** Delivery time shown on the package card. */
+  delivery: string;
   highlighted?: boolean;
   /** Service detail page linked from the package title. */
   serviceSlug: string;
@@ -240,36 +242,47 @@ export interface Package {
 
 export const packages: Package[] = [
   {
+    id: "landing-page",
+    name: "Landing Page",
+    priceNgn: "₦90,000",
+    priceUsd: "$150",
+    delivery: "5–7 days",
+    description: "One focused page built to present an offer and collect enquiries.",
+    features: [
+      "One page, up to 6 sections",
+      "WhatsApp or contact button",
+      "Mobile-friendly custom design",
+    ],
+    receives: [],
+    limits: [
+      "One revision round",
+      "Basic search title and description",
+      "Live on your domain",
+      "Enquiries sent to your email or WhatsApp",
+    ],
+    excludes: [],
+    serviceSlug: "landing-pages",
+  },
+  {
     id: "starter-website",
     name: "Starter Website",
     priceNgn: "₦150,000",
     priceUsd: "$250",
+    delivery: "7–10 days",
     description: "A clean starting point for a new business that needs a professional presence online.",
     features: [
       "Up to 3 pages",
       "Custom mobile-friendly design",
       "Contact form",
-      "Basic search titles and description",
-      "One revision round",
-      "Launch support",
     ],
-    receives: [
-      "A live website connected to your domain",
-      "A contact form that sends enquiries to your email",
-      "A short handover note with your access details",
-    ],
+    receives: [],
     limits: [
-      "Up to 3 pages in total",
-      "One round of revisions on the agreed pages",
-      "One contact form; extra forms are quoted separately",
-      "Basic search titles and description only; ongoing search work is not included",
+      "One revision round",
+      "Basic search titles and description",
+      "Launch support",
+      "Handover note",
     ],
-    excludes: [
-      "Hosting, domain name and paid third-party tools",
-      "Content writing, photography and logo design",
-      "Extra pages, extra forms or new features outside the agreed scope",
-      "A care plan after launch (available separately)",
-    ],
+    excludes: [],
     serviceSlug: "business-website-design",
   },
   {
@@ -277,107 +290,45 @@ export const packages: Package[] = [
     name: "Business Website",
     priceNgn: "₦300,000",
     priceUsd: "$500",
+    delivery: "2–3 weeks",
     description: "A complete website for a growing business that needs to explain its services clearly.",
     features: [
       "Up to 6 pages",
       "Custom design and layout",
-      "Services, About and Contact pages",
       "Enquiry forms",
-      "Basic search setup and sitemap",
+    ],
+    receives: [],
+    limits: [
       "Two revision rounds",
-      "Basic training after launch",
-    ],
-    receives: [
-      "A live website connected to your domain",
-      "Working enquiry forms that send messages to you",
-      "Basic training after launch",
-      "A short handover note with your access details",
-    ],
-    limits: [
-      "Up to 6 pages in total",
-      "Two rounds of revisions on the agreed pages",
-      "One design direction; a full rebrand is not included",
-      "Basic search setup only; ongoing search work is not included",
-    ],
-    excludes: [
-      "Hosting, domain name and paid third-party tools",
-      "Content writing, photography and logo design",
-      "Online store, booking system or custom web app features",
-      "Extra pages and new features outside the agreed scope",
-      "A care plan after launch (available separately)",
-    ],
-    highlighted: true,
-    serviceSlug: "multi-page-websites",
-  },
-  {
-    id: "business-plus",
-    name: "Business Plus",
-    priceNgn: "₦450,000",
-    priceUsd: "$750",
-    description: "A larger website with room for more content, portfolios and growth.",
-    features: [
-      "Up to 10 pages",
-      "Custom design system",
-      "Portfolio or project pages",
-      "Blog or news section",
-      "Multiple enquiry forms",
       "Basic search setup and sitemap",
-      "Three revision rounds",
-      "Training and handover notes",
+      "Basic training after launch",
+      "Online store is not included. Online booking is available as an add-on.",
     ],
-    receives: [
-      "A live website connected to your domain",
-      "Working enquiry forms and a blog or news section",
-      "Training and handover notes",
-    ],
-    limits: [
-      "Up to 10 pages in total",
-      "Three rounds of revisions on the agreed pages",
-      "One blog or news section; advanced editorial features are quoted separately",
-      "Basic search setup only; ongoing search work is not included",
-    ],
-    excludes: [
-      "Hosting, domain name and paid third-party tools",
-      "Content writing, photography and logo design",
-      "Online store, booking system or custom web app features",
-      "Extra pages and new features outside the agreed scope",
-      "A care plan after launch (available separately)",
-    ],
+    excludes: [],
+    highlighted: true,
     serviceSlug: "multi-page-websites",
   },
   {
     id: "ecommerce-website",
     name: "E-commerce Website",
-    priceNgn: "₦500,000",
-    priceUsd: "$850",
+    priceNgn: "₦600,000",
+    priceUsd: "$1,000",
+    delivery: "4–6 weeks",
     from: true,
     description: "An online store with product pages, cart and checkout.",
     features: [
-      "Product and category pages",
-      "Cart and checkout setup",
-      "Payment and delivery options confirmed in the quote",
-      "Mobile-friendly store design",
-      "Product management walkthrough",
+      "Up to 20 products",
+      "Cart and Paystack checkout",
+      "Admin dashboard to manage products",
     ],
-    receives: [
-      "A live online store connected to your domain",
-      "A tested cart and checkout flow",
-      "A product management walkthrough",
-      "A short handover note with your access details",
-    ],
+    receives: [],
     limits: [
-      "Product and category count is agreed in your quote",
-      "Two rounds of revisions on the agreed templates",
-      "Payment, delivery and tax rules confirmed before the build starts",
-      "Product entry is limited to the agreed set; bulk upload is quoted separately",
+      "Product and category pages",
+      "Two revision rounds",
+      "Product management walkthrough",
+      "Payment, delivery and tax rules confirmed before the build. Payment gateway fees are not included.",
     ],
-    excludes: [
-      "Hosting, domain name and paid third-party tools",
-      "Payment gateway transaction fees and monthly subscription fees",
-      "Product photography, copywriting and data entry for a large catalogue",
-      "Custom integrations and features outside the agreed scope",
-      "A care plan after launch (available separately)",
-    ],
+    excludes: [],
     serviceSlug: "ecommerce-websites",
   },
   {
@@ -385,65 +336,45 @@ export const packages: Package[] = [
     name: "Website Redesign",
     priceNgn: "₦200,000",
     priceUsd: "$350",
+    delivery: "2–3 weeks",
     from: true,
     description: "A fresh design for an existing website, keeping the content that still works.",
     features: [
       "Review of the current site",
-      "New page structure and navigation",
+      "New structure and navigation",
       "Fresh responsive design",
-      "Content migration where it fits",
-      "Redirects for key old pages where possible",
     ],
-    receives: [
-      "A redesigned live website on your domain",
-      "A list of old URLs and where they now point",
-      "A short handover note with your access details",
-    ],
+    receives: [],
     limits: [
-      "Page count, content migration and redirects are agreed in your quote",
-      "Two rounds of revisions on the agreed pages",
-      "Existing content is reused where it fits; new content is not written for you",
-      "Redirects are set up only for important old links where possible",
+      "Content moved over where it fits",
+      "Redirects for key old pages",
+      "Two revision rounds",
+      "New content is not written for you",
     ],
-    excludes: [
-      "Hosting, domain name and paid third-party tools",
-      "New features that were not on the old website, unless quoted",
-      "Content writing, photography and logo design",
-      "Online store, booking system or custom web app features unless quoted",
-      "A care plan after launch (available separately)",
-    ],
+    excludes: [],
     serviceSlug: "website-redesign",
   },
   {
     id: "custom-web-applications",
-    name: "Custom Web Applications",
-    priceNgn: "Custom quote",
-    priceUsd: "Custom quote",
-    custom: true,
+    name: "Custom Web Application",
+    priceNgn: "₦800,000",
+    priceUsd: "$1,500",
+    delivery: "Set in quote",
+    from: true,
     description: "Dashboards, portals and custom tools priced after a discovery session.",
     features: [
       "Discovery session",
       "Written scope and feature list",
       "Clear timeline and quote",
-      "Build, testing and handover",
     ],
-    receives: [
-      "A working web application built to the agreed scope",
-      "An admin area for the people who need to manage it",
-      "Training or handover documentation",
-      "A clear list of next steps and support options",
-    ],
+    receives: [],
     limits: [
-      "Features are limited to the written scope agreed after discovery",
-      "Changes outside the agreed scope are quoted separately",
-      "Timeline, milestones and revision rounds are set in the quote",
+      "Design, build, testing and handover",
+      "Admin area",
+      "Features limited to the written scope",
+      "Changes outside scope are quoted separately",
     ],
-    excludes: [
-      "Hosting, domain name and third-party service fees",
-      "Ongoing maintenance unless agreed separately in a care plan or quote",
-      "Features not listed in the written scope",
-      "Data entry or migration unless listed in the scope",
-    ],
+    excludes: [],
     serviceSlug: "custom-web-applications",
   },
 ];
@@ -551,15 +482,16 @@ function requirePackage(id: string): Package {
   return item;
 }
 
+const landingPackage = requirePackage("landing-page");
 const starterPackage = requirePackage("starter-website");
 const businessPackage = requirePackage("business-website");
 const ecommercePackage = requirePackage("ecommerce-website");
 
 /** Lowest starting price, shared by the homepage services overview. */
 export const startingPrice = {
-  ngn: starterPackage.priceNgn,
-  usd: starterPackage.priceUsd,
-  label: `${starterPackage.priceNgn} / ${starterPackage.priceUsd}`,
+  ngn: landingPackage.priceNgn,
+  usd: landingPackage.priceUsd,
+  label: `${landingPackage.priceNgn} / ${landingPackage.priceUsd}`,
 } as const;
 
 /** Common note shown beside pricing. Kept in one place so pages agree. */

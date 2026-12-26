@@ -162,6 +162,7 @@ export const packageSchema = z
     name: z.string().trim().min(1, "A package name is required.").max(100),
     priceNgn: optionalText(40),
     priceUsd: optionalText(40),
+    delivery: optionalText(60),
     isFrom: z.boolean().default(false),
     isCustom: z.boolean().default(false),
     description: optionalText(400),
@@ -185,6 +186,18 @@ export const packageSchema = z
     }
   });
 export type PackageValues = z.input<typeof packageSchema>;
+
+export const addonGroupSchema = z.enum(["general", "ecommerce", "custom"]);
+
+export const addonSchema = z.object({
+  id: z.uuid().optional(),
+  name: z.string().trim().min(1, "An add-on name is required.").max(120),
+  price: optionalText(80),
+  group: addonGroupSchema.default("general"),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  isPublished: z.boolean().default(true),
+});
+export type AddonValues = z.input<typeof addonSchema>;
 
 export const carePlanSchema = z.object({
   id: z.uuid().optional(),

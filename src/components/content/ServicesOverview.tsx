@@ -4,17 +4,15 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceIcon } from "@/components/content/ServiceIcon";
-import { getPublicPackages, getPublicServices } from "@/lib/catalog";
+import { getPublicServices } from "@/lib/catalog";
+import { startingPrice } from "@/lib/services";
 import { site } from "@/lib/site";
 
 /** Homepage services overview: every service links to its detail page. */
 export async function ServicesOverview() {
-  const [services, packages] = await Promise.all([getPublicServices(), getPublicPackages()]);
+  const services = await getPublicServices();
   if (services.length === 0) return null;
-  const startingPackage = packages.find((item) => !item.custom && item.priceNgn);
-  const startingLabel = startingPackage
-    ? `${startingPackage.priceNgn} / ${startingPackage.priceUsd}`
-    : null;
+  const startingLabel = startingPrice.label;
 
   return (
     <section id="services" className="mt-section scroll-mt-24">

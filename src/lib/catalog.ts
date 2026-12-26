@@ -9,9 +9,11 @@ import {
   type Package,
   type Service,
 } from "@/lib/services";
+import { addons as fallbackAddons, type Addon } from "@/lib/pricing";
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/lib/site";
 import type {
   CarePlanRow,
+  ServiceAddonRow,
   ServicePackageRow,
   ServiceRow,
   TestimonialRow,
@@ -51,6 +53,7 @@ function mapPackage(row: ServicePackageRow): Package {
     name: row.name,
     priceNgn: row.price_ngn,
     priceUsd: row.price_usd,
+    delivery: row.delivery ?? "",
     from: row.is_from || undefined,
     custom: row.is_custom || undefined,
     description: row.description,
@@ -112,7 +115,7 @@ export const getPublicPackages = cache(async (): Promise<Package[]> => {
   const { data, error } = await createPublicClient()
     .from("service_packages")
     .select(
-      "id, slug, name, price_ngn, price_usd, is_from, is_custom, description, features, receives, limits, excludes, service_slug, is_highlighted, sort_order, is_published",
+      "id, slug, name, price_ngn, price_usd, delivery, is_from, is_custom, description, features, receives, limits, excludes, service_slug, is_highlighted, sort_order, is_published",
     )
     .eq("is_published", true)
     .order("sort_order", { ascending: true })
@@ -159,6 +162,32 @@ export const getPublicTestimonials = cache(async (): Promise<Testimonial[]> => {
     return fallbackTestimonials;
   }
   return (data ?? []).map(mapTestimonial);
+});
+
+function mapAddon(row: ServiceAddonRow): Addon {
+  return {
+    id: row.id,
+    name: row.name,
+    price: row.price,
+    group: row.group_key,
+  };
+}
+
+export const getPublicAddons = cache(async (): Promise<Addon[]> => {
+  if (!isSupabaseConfigured()) return fallbackAddons;
+
+  const { data, error } = await createPublicClient()
+    .from("service_addons")
+    .select("id, name, price, group_key, sort_order, is_published")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .returns<ServiceAddonRow[]>();
+
+  if (error) {
+    logFallback("getPublicAddons", error.message);
+    return fallbackAddons;
+  }
+  return (data ?? []).map(mapAddon);
 });
 
 /** Public service lookup for the contact form and service detail pages. */

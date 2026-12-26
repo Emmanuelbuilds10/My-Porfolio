@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { CatalogManager } from "@/components/admin/CatalogManager";
-import { listAdminPackages, listAdminServices } from "@/lib/admin/catalog-data";
+import { listAdminAddons, listAdminPackages, listAdminServices } from "@/lib/admin/catalog-data";
 
 export const metadata: Metadata = { title: "Packages & pricing" };
 
 export default async function AdminPackagesPage() {
-  const [packages, services] = await Promise.all([listAdminPackages(), listAdminServices()]);
+  const [packages, services, addons] = await Promise.all([
+    listAdminPackages(),
+    listAdminServices(),
+    listAdminAddons(),
+  ]);
   const serviceOptions = services.map((service) => ({
     slug: service.slug,
     title: service.title,
@@ -22,6 +26,18 @@ export default async function AdminPackagesPage() {
         </p>
       </header>
       <CatalogManager kind="packages" items={packages} serviceOptions={serviceOptions} />
+
+      <section className="mt-10 border-t border-line pt-8">
+        <header>
+          <h2 className="font-serif text-xl text-fg">Shared add-ons</h2>
+          <p className="mt-1 text-sm text-faint">
+            These appear once in the add-ons table below the package cards on the Services page.
+          </p>
+        </header>
+        <div className="mt-5">
+          <CatalogManager kind="add-ons" items={addons} />
+        </div>
+      </section>
     </div>
   );
 }

@@ -8,9 +8,11 @@ import {
   type Package,
   type Service,
 } from "@/lib/services";
+import { addons as fallbackAddons, type Addon } from "@/lib/pricing";
 import { testimonials as fallbackTestimonials, type Testimonial } from "@/lib/site";
 import type {
   CarePlanRow,
+  ServiceAddonRow,
   ServicePackageRow,
   ServiceRow,
   TestimonialRow,
@@ -31,6 +33,11 @@ export interface AdminService extends Service {
 export interface AdminPackage extends Package {
   id: string;
   slug: string;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export interface AdminAddon extends Addon {
   sortOrder: number;
   isPublished: boolean;
 }
@@ -73,6 +80,7 @@ function mapPackageRow(row: ServicePackageRow): AdminPackage {
     name: row.name,
     priceNgn: row.price_ngn,
     priceUsd: row.price_usd,
+    delivery: row.delivery ?? "",
     from: row.is_from || undefined,
     custom: row.is_custom || undefined,
     description: row.description,
@@ -82,6 +90,17 @@ function mapPackageRow(row: ServicePackageRow): AdminPackage {
     excludes: row.excludes ?? [],
     serviceSlug: row.service_slug ?? "",
     highlighted: row.is_highlighted || undefined,
+    sortOrder: row.sort_order,
+    isPublished: row.is_published,
+  };
+}
+
+function mapAddonRow(row: ServiceAddonRow): AdminAddon {
+  return {
+    id: row.id,
+    name: row.name,
+    price: row.price,
+    group: row.group_key,
     sortOrder: row.sort_order,
     isPublished: row.is_published,
   };
@@ -161,6 +180,28 @@ export async function listAdminPackages(): Promise<AdminPackage[]> {
     return [];
   }
   return (data ?? []).map(mapPackageRow);
+}
+
+export async function listAdminAddons(): Promise<AdminAddon[]> {
+  if (!isSupabaseConfigured()) {
+    return fallbackAddons.map((item, index) => ({
+      ...item,
+      sortOrder: index + 1,
+      isPublished: true,
+    }));
+  }
+
+  const { data, error } = await (await createAuthClient())
+    .from("service_addons")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .returns<ServiceAddonRow[]>();
+
+  if (error) {
+    console.error("listAdminAddons:", error.message);
+    return [];
+  }
+  return (data ?? []).map(mapAddonRow);
 }
 
 export async function listAdminCarePlans(): Promise<AdminCarePlan[]> {

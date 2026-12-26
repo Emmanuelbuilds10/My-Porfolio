@@ -3,11 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { adminGuard } from "@/lib/admin/guard";
 import {
+  addonSchema,
   carePlanSchema,
   invalid,
   packageSchema,
   serviceSchema,
   testimonialSchema,
+  type AddonValues,
   type CarePlanValues,
   type PackageValues,
   type SaveResult,
@@ -17,7 +19,12 @@ import {
 import { createAuthClient } from "@/lib/supabase/server";
 
 type AuthClient = Awaited<ReturnType<typeof createAuthClient>>;
-type CatalogTable = "services" | "service_packages" | "care_plans" | "testimonials";
+type CatalogTable =
+  | "services"
+  | "service_packages"
+  | "service_addons"
+  | "care_plans"
+  | "testimonials";
 
 function fail(message: string): SaveResult {
   return { ok: false, message };
@@ -26,7 +33,7 @@ function fail(message: string): SaveResult {
 function describeError(error: { message: string; code?: string }) {
   if (error.code === "23505") return "That slug is already in use. Pick another one.";
   if (error.code === "42P01" || /does not exist/i.test(error.message)) {
-    return "The catalogue tables are missing. Run database migration 008_admin_catalog.sql first.";
+    return "The catalogue tables are missing. Run the database migrations first.";
   }
   return error.message;
 }
@@ -179,6 +186,7 @@ export async function savePackage(values: PackageValues): Promise<SaveResult> {
       name: data.name,
       price_ngn: data.priceNgn,
       price_usd: data.priceUsd,
+      delivery: data.delivery,
       is_from: data.isFrom,
       is_custom: data.isCustom,
       description: data.description,
@@ -201,6 +209,38 @@ export async function togglePackagePublished(id: string, isPublished: boolean) {
 
 export async function deletePackage(id: string) {
   return removeRow("service_packages", id, "Package");
+}
+
+/* -------------------------------- Add-ons -------------------------------- */
+
+export async function saveAddon(values: AddonValues): Promise<SaveResult> {
+  const denied = await adminGuard();
+  if (denied) return denied;
+
+  const parsed = addonSchema.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error);
+  const data = parsed.data;
+
+  return runSave(
+    "service_addons",
+    data.id,
+    {
+      name: data.name,
+      price: data.price,
+      group_key: data.group,
+      is_published: data.isPublished,
+    },
+    data.sortOrder,
+    "Add-on",
+  );
+}
+
+export async function toggleAddonPublished(id: string, isPublished: boolean) {
+  return setPublished("service_addons", id, isPublished, "Add-on");
+}
+
+export async function deleteAddon(id: string) {
+  return removeRow("service_addons", id, "Add-on");
 }
 
 /* ------------------------------ Care plans ------------------------------ */

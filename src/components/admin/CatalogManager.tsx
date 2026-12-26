@@ -8,30 +8,39 @@ import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/Toast";
 import {
+  deleteAddon,
   deleteCarePlan,
   deletePackage,
   deleteService,
   deleteTestimonial,
+  saveAddon,
   saveCarePlan,
   savePackage,
   saveService,
   saveTestimonial,
+  toggleAddonPublished,
   toggleCarePlanPublished,
   togglePackagePublished,
   toggleServicePublished,
   toggleTestimonialPublished,
 } from "@/lib/admin/actions/catalog";
 import type {
+  AdminAddon,
   AdminCarePlan,
   AdminPackage,
   AdminService,
   AdminTestimonial,
 } from "@/lib/admin/catalog-data";
-import type { SaveResult, ServiceValues } from "@/lib/admin/schemas";
+import type { AddonValues, SaveResult, ServiceValues } from "@/lib/admin/schemas";
 import { cn } from "@/lib/utils";
 
-export type CatalogKind = "services" | "packages" | "care-plans" | "testimonials";
-export type CatalogItem = AdminService | AdminPackage | AdminCarePlan | AdminTestimonial;
+export type CatalogKind = "services" | "packages" | "add-ons" | "care-plans" | "testimonials";
+export type CatalogItem =
+  | AdminService
+  | AdminPackage
+  | AdminAddon
+  | AdminCarePlan
+  | AdminTestimonial;
 
 type FieldType = "text" | "textarea" | "number" | "select" | "lines" | "checkbox";
 
@@ -68,6 +77,27 @@ const ICON_OPTIONS = [
 ].map((value) => ({ value, label: value }));
 
 const BASE_FIELDS: Record<Exclude<CatalogKind, "packages">, CatalogConfig> = {
+  "add-ons": {
+    singular: "Add-on",
+    plural: "add-ons",
+    fields: [
+      { name: "name", label: "Add-on name", type: "text", placeholder: "e.g. Extra page" },
+      { name: "price", label: "Price label", type: "text", placeholder: "e.g. ₦15,000 or from ₦150,000" },
+      {
+        name: "group",
+        label: "Group",
+        type: "select",
+        full: true,
+        options: [
+          { value: "general", label: "General" },
+          { value: "ecommerce", label: "E-commerce only" },
+          { value: "custom", label: "Custom Web App only" },
+        ],
+      },
+      { name: "sortOrder", label: "Sort order", type: "number" },
+      { name: "isPublished", label: "Published on the public site", type: "checkbox" },
+    ],
+  },
   services: {
     singular: "Service",
     plural: "services",
@@ -126,6 +156,7 @@ function buildConfig(kind: CatalogKind, serviceOptions: { slug: string; title: s
       { name: "slug", label: "Slug", type: "text", placeholder: "business-website", help: "Lowercase letters, numbers and hyphens." },
       { name: "priceNgn", label: "Price (NGN)", type: "text", placeholder: "₦300,000" },
       { name: "priceUsd", label: "Price (USD)", type: "text", placeholder: "$500" },
+      { name: "delivery", label: "Delivery time", type: "text", placeholder: "e.g. 2–3 weeks" },
       { name: "isFrom", label: "Show as “From” price", type: "checkbox" },
       { name: "isCustom", label: "Custom quote (no fixed price)", type: "checkbox" },
       { name: "description", label: "Description", type: "textarea", rows: 2, full: true },
@@ -139,10 +170,10 @@ function buildConfig(kind: CatalogKind, serviceOptions: { slug: string; title: s
           ...serviceOptions.map((service) => ({ value: service.slug, label: service.title })),
         ],
       },
-      { name: "features", label: "Features", type: "lines", rows: 5, full: true, help: "One item per line." },
-      { name: "receives", label: "What the customer receives", type: "lines", rows: 4, full: true, help: "One item per line." },
-      { name: "limits", label: "Limits", type: "lines", rows: 4, full: true, help: "One item per line." },
-      { name: "excludes", label: "Exclusions", type: "lines", rows: 3, full: true, help: "One item per line." },
+      { name: "features", label: "Highlights", type: "lines", rows: 4, full: true, help: "One per line. The first 3 show on the card." },
+      { name: "receives", label: "What the customer receives (optional)", type: "lines", rows: 3, full: true, help: "One item per line. Shown under More details." },
+      { name: "limits", label: "More details", type: "lines", rows: 4, full: true, help: "3–4 short lines shown in the collapsible section." },
+      { name: "excludes", label: "Package-specific exclusions (optional)", type: "lines", rows: 3, full: true, help: "One item per line. Common exclusions appear once below all cards." },
       { name: "isHighlighted", label: "Highlight as popular", type: "checkbox" },
       { name: "sortOrder", label: "Sort order", type: "number" },
       { name: "isPublished", label: "Published on the public site", type: "checkbox" },
@@ -193,7 +224,11 @@ function displaySubtitle(kind: CatalogKind, item: CatalogItem): string {
     const price = custom
       ? "Custom quote"
       : `${String(raw(item, "priceNgn") ?? "")} / ${String(raw(item, "priceUsd") ?? "")}`;
-    return `/${String(raw(item, "slug") ?? "")} · ${price}`;
+    const delivery = String(raw(item, "delivery") ?? "");
+    return `/${String(raw(item, "slug") ?? "")} · ${price}${delivery ? ` · ${delivery}` : ""}`;
+  }
+  if (kind === "add-ons") {
+    return `${String(raw(item, "group") ?? "")} · ${String(raw(item, "price") ?? "")}`;
   }
   if (kind === "care-plans") {
     return `/${String(raw(item, "slug") ?? "")} · ${String(raw(item, "priceNgn") ?? "")} / ${String(raw(item, "priceUsd") ?? "")}`;
@@ -286,6 +321,7 @@ export function CatalogManager({ kind, items, serviceOptions = [] }: CatalogMana
         name: str(values.name),
         priceNgn: str(values.priceNgn),
         priceUsd: str(values.priceUsd),
+        delivery: str(values.delivery),
         isFrom: bool(values.isFrom),
         isCustom: bool(values.isCustom),
         description: str(values.description),
@@ -295,6 +331,16 @@ export function CatalogManager({ kind, items, serviceOptions = [] }: CatalogMana
         excludes: lines(values.excludes),
         serviceSlug: str(values.serviceSlug),
         isHighlighted: bool(values.isHighlighted),
+        sortOrder: num(values.sortOrder),
+        isPublished: bool(values.isPublished),
+      });
+    }
+    if (kind === "add-ons") {
+      return saveAddon({
+        id,
+        name: str(values.name),
+        price: str(values.price),
+        group: (str(values.group) || "general") as NonNullable<AddonValues["group"]>,
         sortOrder: num(values.sortOrder),
         isPublished: bool(values.isPublished),
       });
@@ -352,7 +398,9 @@ export function CatalogManager({ kind, items, serviceOptions = [] }: CatalogMana
         ? await toggleServicePublished(item.id, next)
         : kind === "packages"
           ? await togglePackagePublished(item.id, next)
-          : kind === "care-plans"
+          : kind === "add-ons"
+            ? await toggleAddonPublished(item.id, next)
+            : kind === "care-plans"
             ? await toggleCarePlanPublished(item.id, next)
             : await toggleTestimonialPublished(item.id, next);
     setBusyId(null);
@@ -372,7 +420,9 @@ export function CatalogManager({ kind, items, serviceOptions = [] }: CatalogMana
         ? await deleteService(deleting.id)
         : kind === "packages"
           ? await deletePackage(deleting.id)
-          : kind === "care-plans"
+          : kind === "add-ons"
+            ? await deleteAddon(deleting.id)
+            : kind === "care-plans"
             ? await deleteCarePlan(deleting.id)
             : await deleteTestimonial(deleting.id);
     setBusyId(null);
