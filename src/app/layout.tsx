@@ -104,6 +104,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${fraunces.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/* Scroll-reveal blocks start hidden until JavaScript runs. Without
+            JavaScript they would never appear, so force them visible instead. */}
+        <noscript>
+          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         {process.env.NODE_ENV !== "production" && (
           <script dangerouslySetInnerHTML={{ __html: STRIP_EXTENSION_ATTRIBUTES }} />
         )}

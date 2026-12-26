@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import type { ContentItem } from "@/lib/types";
@@ -34,12 +34,17 @@ export function WorkCard({ project, priority = false }: WorkCardProps) {
         className="rounded-card ring-1 ring-line"
       />
       <div className="relative z-10 -mt-5 flex justify-center px-6">
-        <ButtonLink href={`/projects/${project.slug}`} size="md" className="w-full">
-          <Play aria-hidden className="size-3.5 fill-current" />
+        <ButtonLink
+          href={`/projects/${project.slug}`}
+          variant="secondary"
+          size="md"
+          className="w-full bg-canvas/95 backdrop-blur-sm"
+        >
           {site.caseStudyLabel}
+          <ArrowRight aria-hidden className="size-4" />
         </ButtonLink>
       </div>
-      <h3 className="mt-4 text-center font-serif text-[17px] leading-snug text-fg transition-colors duration-200 group-hover:text-accent-text">
+      <h3 className="mt-4 font-serif text-[17px] leading-snug text-fg transition-colors duration-200 group-hover:text-accent-text">
         {project.title}
       </h3>
     </article>

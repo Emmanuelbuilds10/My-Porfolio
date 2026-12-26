@@ -53,7 +53,8 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
       ref={ref}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
-        "transition-[opacity,transform] duration-700 ease-out-soft motion-reduce:transition-none",
+        // `reveal` lets the no-JS fallback in the root layout force this visible.
+        "reveal transition-[opacity,transform] duration-700 ease-out-soft motion-reduce:transition-none",
         visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0",
         className,
       )}

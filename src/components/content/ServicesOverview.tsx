@@ -4,57 +4,112 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceIcon } from "@/components/content/ServiceIcon";
-import { startingPrice } from "@/lib/services";
+import { getPublicAddons, getPublicCarePlans, getPublicPackages } from "@/lib/catalog";
+import {
+  startingPrice,
+  type CarePlan,
+  type Package,
+} from "@/lib/services";
+import type { Addon } from "@/lib/pricing";
 import { site } from "@/lib/site";
 
-const HOME_SERVICES = [
+type PriceSource =
+  | { kind: "package"; id: string }
+  | { kind: "addon"; id: string }
+  | { kind: "care-plan"; id: string };
+
+interface HomeService {
+  title: string;
+  line: string;
+  href: string;
+  icon: string;
+  /** Where the "From ..." price comes from, so prices live in one place. */
+  price: PriceSource;
+}
+
+const HOME_SERVICES: HomeService[] = [
   {
     title: "Landing Pages",
     line: "One focused page to present an offer and collect enquiries.",
-    price: "From ₦90,000",
     href: "/services/landing-pages",
     icon: "mouse-pointer-click",
+    price: { kind: "package", id: "landing-page" },
   },
   {
     title: "Business Websites",
     line: "A professional website that explains your services and wins trust.",
-    price: "From ₦150,000",
     href: "/services/business-website-design",
     icon: "layout",
+    price: { kind: "package", id: "starter-website" },
   },
   {
     title: "E-commerce Websites",
     line: "An online store that makes browsing and buying simple.",
-    price: "From ₦600,000",
     href: "/services/ecommerce-websites",
     icon: "shopping-bag",
+    price: { kind: "package", id: "ecommerce-website" },
   },
   {
     title: "Website Redesign",
     line: "A fresh design built on your existing content and domain.",
-    price: "From ₦200,000",
     href: "/services/website-redesign",
     icon: "refresh-cw",
+    price: { kind: "package", id: "website-redesign" },
   },
   {
     title: "Booking and Custom Web Apps",
     line: "Online booking, dashboards and tools built for how you work.",
-    price: "From ₦150,000",
     href: "/services/booking-systems",
     icon: "calendar-check",
+    price: { kind: "addon", id: "booking-system" },
   },
   {
     title: "Website Care",
     line: "Ongoing updates and checks to keep your site running well.",
-    price: "From ₦20,000",
     href: "/services/website-maintenance",
     icon: "life-buoy",
+    price: { kind: "care-plan", id: "basic-care" },
   },
-] as const;
+];
+
+/** Turn a package, add-on or care plan price into the card's "From ..." label. */
+function priceLabel(
+  source: PriceSource,
+  packages: Package[],
+  addons: Addon[],
+  carePlans: CarePlan[],
+): string | null {
+  if (source.kind === "package") {
+    const item = packages.find((entry) => entry.id === source.id);
+    return item ? `From ${item.priceNgn}` : null;
+  }
+  if (source.kind === "addon") {
+    const item = addons.find((entry) => entry.id === source.id);
+    if (!item) return null;
+    // Add-on prices are written like "from ₦150,000"; the card uses "From".
+    return item.price.charAt(0).toUpperCase() + item.price.slice(1);
+  }
+  const plan = carePlans.find((entry) => entry.id === source.id);
+  return plan ? `From ${plan.priceNgn}` : null;
+}
 
 /** Homepage services overview: six short cards linking to service detail pages. */
-export function ServicesOverview() {
-  const startingLabel = startingPrice.label;
+export async function ServicesOverview() {
+  const [packages, addons, carePlans] = await Promise.all([
+    getPublicPackages(),
+    getPublicAddons(),
+    getPublicCarePlans(),
+  ]);
+
+  const landingPackage = packages.find((item) => item.id === "landing-page");
+  const startingLabel = landingPackage
+    ? `${landingPackage.priceNgn} / ${landingPackage.priceUsd}`
+    : startingPrice.label;
+
+  const cards = HOME_SERVICES.map((service) => ({
+    ...service,
+    price: priceLabel(service.price, packages, addons, carePlans),
+  }));
 
   return (
     <section id="services" className="mt-section scroll-mt-24">
@@ -73,7 +128,7 @@ export function ServicesOverview() {
         </div>
 
         <div className="mt-stack grid gap-4 sm:grid-cols-2 sm:gap-card lg:grid-cols-3">
-          {HOME_SERVICES.map((service, index) => (
+          {cards.map((service, index) => (
             <Reveal key={service.href} delay={(index % 3) * 70} className="h-full">
               <article className="group relative flex h-full flex-col rounded-card border border-line bg-veil p-5 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-accent/60 motion-reduce:hover:translate-y-0 sm:p-6">
                 <div className="flex items-start gap-3">
@@ -90,13 +145,15 @@ export function ServicesOverview() {
                   </h3>
                 </div>
                 <p className="mt-3 flex-1 text-sm leading-6 text-muted">{service.line}</p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent-text">
-                  {service.price}
-                  <ArrowRight
-                    aria-hidden
-                    className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                  />
-                </span>
+                {service.price ? (
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent-text">
+                    {service.price}
+                    <ArrowRight
+                      aria-hidden
+                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
+                  </span>
+                ) : null}
               </article>
             </Reveal>
           ))}

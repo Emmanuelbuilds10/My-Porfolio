@@ -1,14 +1,17 @@
 import { headers } from "next/headers";
+import { isSupabaseConfigured } from "@/lib/queries";
+import { createPublicClient } from "@/lib/supabase/server";
 
 /**
- * Rate limiting for the two public forms (contact, newsletter).
+ * Rate limiting for the public forms (contact, enquiry, newsletter) and the
+ * admin login: `limit` requests per `windowMs` per client address.
  *
- * A fixed-window counter kept in memory: `limit` requests per `windowMs` per
- * client address. That is enough to stop one script hammering a form on a
- * single-instance deployment. It is explicitly NOT a substitute for an edge
- * rate limit or WAF in front of the app — serverless instances each keep their
- * own counters, and an attacker spread across many addresses is not slowed by
- * this at all. Treat it as the cheap first line, not the only one.
+ * `checkRateLimit` uses the shared `rate_limits` table through the
+ * `check_rate_limit` database function (migration 012), so every serverless
+ * instance counts against the same budget. The in-memory counter below stays
+ * as a fallback for local demo mode or a database that has not run the
+ * migration yet — it only covers a single process, so it is the cheap second
+ * line, not the whole defence.
  */
 
 interface Window {
@@ -33,8 +36,8 @@ export interface RateLimitResult {
   retryAfterSeconds: number;
 }
 
-/** Record one request for `key`. Call once per submission. */
-export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
+/** Process-local counter. Use `checkRateLimit` from app code instead. */
+function memoryRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
   const existing = windows.get(key);
 
@@ -52,9 +55,44 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   return { ok: true, retryAfterSeconds: 0 };
 }
 
+interface RateLimitRow {
+  allowed?: boolean;
+  retry_after?: number;
+}
+
+/**
+ * Record one request for `key`. Shared across instances through Supabase when
+ * configured; falls back to the in-memory counter on any database error so a
+ * database hiccup never blocks a real form submission.
+ */
+export async function checkRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<RateLimitResult> {
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await createPublicClient().rpc("check_rate_limit", {
+        p_key: key,
+        p_limit: limit,
+        p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000)),
+      });
+      if (!error) {
+        const row = (Array.isArray(data) ? data[0] : data) as RateLimitRow | null;
+        if (row && typeof row.allowed === "boolean") {
+          return { ok: row.allowed, retryAfterSeconds: row.retry_after ?? 0 };
+        }
+      }
+    } catch {
+      // Fall through to the in-memory counter.
+    }
+  }
+  return memoryRateLimit(key, limit, windowMs);
+}
+
 /**
  * Bucket key for the current request: the first `x-forwarded-for` hop (what
- * Vercel and most proxies set) with a scope so the two forms cannot spend each
+ * Vercel and most proxies set) with a scope so the forms cannot spend each
  * other's budget.
  *
  * With no forwarding header — local development, or a proxy that strips it —

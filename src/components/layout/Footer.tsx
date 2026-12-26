@@ -61,7 +61,13 @@ export async function Footer() {
             </div>
             <span
               aria-hidden
-              className="animate-float absolute right-1 -bottom-5 text-3xl md:text-4xl"
+              className="animate-float pointer-events-none absolute -bottom-6 left-1 text-2xl [animation-delay:1.4s] md:-bottom-5 md:text-3xl"
+            >
+              ✨
+            </span>
+            <span
+              aria-hidden
+              className="animate-float pointer-events-none absolute right-1 -bottom-5 text-3xl md:text-4xl"
             >
               ⭐
             </span>

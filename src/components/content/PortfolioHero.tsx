@@ -59,6 +59,20 @@ export async function PortfolioHero() {
                 className="hero-portrait-fade rounded-pill object-cover"
               />
             </div>
+            {/* Small friendly accents around the portrait. Kept inside the
+                portrait box so they stay clear of the copy on small screens. */}
+            <span
+              aria-hidden
+              className="animate-float pointer-events-none absolute top-[10%] right-[10%] grid size-10 place-items-center rounded-pill border border-line bg-veil/90 text-xl shadow-card backdrop-blur-sm md:size-12 md:text-2xl"
+            >
+              👋
+            </span>
+            <span
+              aria-hidden
+              className="animate-float pointer-events-none absolute bottom-[14%] left-[10%] grid size-10 place-items-center rounded-pill border border-line bg-veil/90 text-xl shadow-card backdrop-blur-sm [animation-delay:1.6s] md:size-12 md:text-2xl"
+            >
+              😊
+            </span>
           </div>
 
           {/* ---- Oversized wordmark ---- */}

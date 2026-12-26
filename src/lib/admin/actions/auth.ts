@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { isAdminEmail } from "@/lib/auth";
 import { signInSchema } from "@/lib/admin/schemas";
 import { isSupabaseConfigured } from "@/lib/queries";
@@ -24,7 +24,7 @@ export async function signIn(
     return { ok: false, message: "Supabase isn't configured yet — set your env vars first." };
   }
 
-  const limit = rateLimit(await clientKey("login"), 10, 15 * 60_000);
+  const limit = await checkRateLimit(await clientKey("login"), 10, 15 * 60_000);
   if (!limit.ok) {
     return {
       ok: false,

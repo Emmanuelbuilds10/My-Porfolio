@@ -1,6 +1,6 @@
 "use server";
 
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/queries";
 import { isValidEmail, normalizeEmail } from "@/lib/validation";
@@ -21,7 +21,7 @@ export async function sendMessage(
 ): Promise<ActionResult> {
   // Five messages per address per ten minutes. Checked before the honeypot so
   // a bot filling the trap still spends its own budget.
-  const limit = rateLimit(await clientKey("contact"), 5, 10 * 60_000);
+  const limit = await checkRateLimit(await clientKey("contact"), 5, 10 * 60_000);
   if (!limit.ok) {
     return {
       ok: false,

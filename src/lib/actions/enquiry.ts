@@ -1,6 +1,6 @@
 "use server";
 
-import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/queries";
 import { isValidEmail, normalizeEmail } from "@/lib/validation";
@@ -42,7 +42,7 @@ export async function sendEnquiry(
   _prevState: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const limit = rateLimit(await clientKey("enquiry"), 5, 10 * 60_000);
+  const limit = await checkRateLimit(await clientKey("enquiry"), 5, 10 * 60_000);
   if (!limit.ok) {
     return {
       ok: false,

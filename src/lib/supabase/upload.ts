@@ -4,6 +4,19 @@ const MAX_BYTES = 5 * 1024 * 1024;
 /** The single public bucket; folders keep covers, galleries and avatars apart. */
 const BUCKET = "covers";
 
+/**
+ * Raster image types only. SVG is excluded on purpose: it is a document that
+ * can carry scripts, and the bucket is public. The map also supplies the file
+ * extension so the stored name never trusts the uploaded file's own suffix.
+ */
+const ALLOWED_TYPES = new Map<string, string>([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/avif", "avif"],
+  ["image/gif", "gif"],
+]);
+
 export type UploadResult = { ok: true; url: string } | { ok: false; message: string };
 
 /**
@@ -16,8 +29,9 @@ export type UploadResult = { ok: true; url: string } | { ok: false; message: str
  * caller can show the message inline.
  */
 export async function uploadImage(file: File, folder: string): Promise<UploadResult> {
-  if (!file.type.startsWith("image/")) {
-    return { ok: false, message: "Only image files are allowed." };
+  const extension = ALLOWED_TYPES.get(file.type);
+  if (!extension) {
+    return { ok: false, message: "Use a JPG, PNG, WebP, AVIF or GIF image." };
   }
   if (file.size > MAX_BYTES) {
     return { ok: false, message: "Images must be 5MB or smaller." };
@@ -25,7 +39,6 @@ export async function uploadImage(file: File, folder: string): Promise<UploadRes
 
   try {
     const supabase = createClient();
-    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `${folder}/${crypto.randomUUID()}.${extension}`;
 
     const { error } = await supabase.storage

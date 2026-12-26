@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 /** Status chips offered on the index — "archived" stays reachable by URL only. */
 const STATUS_FILTERS: { label: string; value: ProjectStatus | "" }[] = [
-  { label: "All", value: "" },
+  { label: "Any status", value: "" },
   { label: "Live", value: "live" },
   { label: "In progress", value: "in-progress" },
 ];
@@ -80,9 +80,13 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
         <div className="flex flex-col items-center gap-6">
           <SearchInput action="/projects" defaultValue={q} placeholder="Search projects" />
 
-          <div className="flex flex-wrap justify-center gap-2">
+          <div
+            role="group"
+            aria-label="Filter by technology"
+            className="flex flex-wrap justify-center gap-2"
+          >
             <CategoryChip
-              label="ALL"
+              label="All tech"
               href={buildQueryHref("/projects", { status, q })}
               active={!tech}
             />
@@ -96,7 +100,11 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
             ))}
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2">
+          <div
+            role="group"
+            aria-label="Filter by project status"
+            className="flex flex-wrap justify-center gap-2"
+          >
             {STATUS_FILTERS.map((filter) => (
               <CategoryChip
                 key={filter.label}
