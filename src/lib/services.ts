@@ -402,9 +402,9 @@ export const carePlans: CarePlan[] = [
     priceUsd: "$35",
     description: "Simple peace of mind for a small website.",
     features: [
-      "Monthly software updates",
-      "Routine broken-link check",
-      "Up to 1 hour of small content changes",
+      "Monthly updates",
+      "Broken-link checks",
+      "1 hour of changes",
       "Email support",
     ],
     limits: [
@@ -427,11 +427,10 @@ export const carePlans: CarePlan[] = [
     priceUsd: "$65",
     description: "Regular care for a business website that changes often.",
     features: [
-      "Monthly software updates",
-      "Routine checks and backups",
-      "Up to 3 hours of content changes",
+      "Updates and backups",
+      "3 hours of changes",
       "Email and WhatsApp support",
-      "Monthly update summary",
+      "Monthly summary",
     ],
     limits: [
       "Covers one website",
@@ -454,10 +453,9 @@ export const carePlans: CarePlan[] = [
     priceUsd: "$120",
     description: "Priority support for a website your business depends on.",
     features: [
-      "Updates, checks and backups",
-      "Up to 6 hours of content changes",
-      "Priority email and WhatsApp support",
-      "Small improvements and fixes",
+      "Updates and backups",
+      "6 hours of changes",
+      "Priority support",
       "Monthly report and review call",
     ],
     limits: [

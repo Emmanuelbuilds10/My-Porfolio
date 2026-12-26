@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Clock } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import {
+  usePricingCurrency,
+  type Currency,
+} from "@/components/content/PricingCurrency";
 import type { Package } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 const HEADLINE_FEATURES = 3;
-
-type Currency = "ngn" | "usd";
 
 const CURRENCIES: { value: Currency; symbol: string; label: string }[] = [
   { value: "ngn", symbol: "₦", label: "Naira" },
@@ -35,14 +36,14 @@ function detailLines(item: Package): string[] {
 
 /** Package cards with the shared ₦ / $ toggle. Defaults to Naira. */
 export function PackagesGrid({ packages }: { packages: Package[] }) {
-  const [currency, setCurrency] = useState<Currency>("ngn");
+  const { currency, setCurrency } = usePricingCurrency();
 
   return (
     <>
       <div className="mt-6 flex justify-end">
         <div
           role="group"
-          aria-label="Show package prices in"
+          aria-label="Show prices in"
           className="inline-flex rounded-pill border border-line bg-veil p-1"
         >
           {CURRENCIES.map((option) => {

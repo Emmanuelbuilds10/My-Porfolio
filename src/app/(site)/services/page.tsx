@@ -6,10 +6,10 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { PageHero } from "@/components/ui/PageHero";
 import { PackagesSection } from "@/components/content/PackagesSection";
 import { CarePlans } from "@/components/content/CarePlans";
+import { PricingCurrencyProvider } from "@/components/content/PricingCurrency";
 import { FinalCta } from "@/components/content/FinalCta";
 import { HERO_ART } from "@/lib/hero-image";
 import { pageOpenGraph } from "@/lib/seo";
-import { pricingNote } from "@/lib/services";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -32,7 +32,6 @@ const GOOD_TO_KNOW: { title: string; paragraphs?: string[]; items?: string[] }[]
   {
     title: "Quotes and scope",
     paragraphs: [
-      pricingNote,
       "Final scope, price, timeline and revision rounds are confirmed in a written quote before any work starts. Extra features, integrations, hosting and domains may cost extra.",
     ],
   },
@@ -44,7 +43,6 @@ const GOOD_TO_KNOW: { title: string; paragraphs?: string[]; items?: string[] }[]
     title: "Care plans",
     paragraphs: [
       "Care plans cover the work listed in each plan. Extra work outside a plan is quoted before it starts. Plans are monthly and can be cancelled with notice.",
-      "Prices are starting points and are confirmed in your quote.",
     ],
   },
 ];
@@ -71,8 +69,10 @@ export default function ServicesPage() {
         }
       />
 
-      <PackagesSection />
-      <CarePlans />
+      <PricingCurrencyProvider>
+        <PackagesSection />
+        <CarePlans />
+      </PricingCurrencyProvider>
 
       <Container className="mt-10 md:mt-14">
         <div className="max-w-[620px]">

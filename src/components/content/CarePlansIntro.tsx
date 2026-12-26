@@ -8,9 +8,8 @@ import { getPublicCarePlans } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 /**
- * Short care-plan introduction for the homepage. The Services page carries the
- * full feature lists; this section shows the plan names, prices and one line
- * each, then sends visitors to the details or to the enquiry form.
+ * Short care-plan introduction for the homepage. Each card shows only the plan
+ * name, price, one line and a link to the full details on the Services page.
  */
 export async function CarePlansIntro({ className }: { className?: string }) {
   const carePlans = await getPublicCarePlans();
@@ -41,20 +40,12 @@ export async function CarePlansIntro({ className }: { className?: string }) {
                   plan.highlighted ? "border-accent/70 shadow-card" : "border-line",
                 )}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-serif text-lg text-fg">{plan.name}</h3>
-                  {plan.highlighted ? (
-                    <span className="rounded-pill bg-accent-soft px-2.5 py-1 text-[10px] font-medium tracking-[0.08em] text-accent-text uppercase">
-                      Popular
-                    </span>
-                  ) : null}
-                </div>
+                <h3 className="font-serif text-lg text-fg">{plan.name}</h3>
 
                 <p className="mt-3 font-serif text-2xl leading-tight text-fg">
                   {plan.priceNgn}
                   <span className="ml-2 text-sm text-muted">/ {plan.priceUsd}</span>
                 </p>
-                <p className="mt-1 text-xs text-faint">Starting price per month</p>
 
                 <p className="mt-3 flex-1 text-sm leading-6 text-muted">{plan.description}</p>
 
