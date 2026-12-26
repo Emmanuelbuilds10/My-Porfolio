@@ -116,6 +116,9 @@ export async function PackagesSection() {
   return (
     <section id="packages" className="mt-10 scroll-mt-24 md:mt-14">
       <Container>
+        <p className="mb-5 text-sm leading-6 text-muted md:mb-7">
+          Pick a package, or message me and I&apos;ll help you choose.
+        </p>
         <div className="grid gap-3 md:grid-cols-2 md:items-end md:gap-4">
           <div>
             <Eyebrow>Packages</Eyebrow>

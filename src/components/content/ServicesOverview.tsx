@@ -4,14 +4,56 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceIcon } from "@/components/content/ServiceIcon";
-import { getPublicServices } from "@/lib/catalog";
 import { startingPrice } from "@/lib/services";
 import { site } from "@/lib/site";
 
-/** Homepage services overview: every service links to its detail page. */
-export async function ServicesOverview() {
-  const services = await getPublicServices();
-  if (services.length === 0) return null;
+const HOME_SERVICES = [
+  {
+    title: "Landing Pages",
+    line: "One focused page to present an offer and collect enquiries.",
+    price: "From ₦90,000",
+    href: "/services/landing-pages",
+    icon: "mouse-pointer-click",
+  },
+  {
+    title: "Business Websites",
+    line: "A professional website that explains your services and wins trust.",
+    price: "From ₦150,000",
+    href: "/services/business-website-design",
+    icon: "layout",
+  },
+  {
+    title: "E-commerce Websites",
+    line: "An online store that makes browsing and buying simple.",
+    price: "From ₦600,000",
+    href: "/services/ecommerce-websites",
+    icon: "shopping-bag",
+  },
+  {
+    title: "Website Redesign",
+    line: "A fresh design built on your existing content and domain.",
+    price: "From ₦200,000",
+    href: "/services/website-redesign",
+    icon: "refresh-cw",
+  },
+  {
+    title: "Booking and Custom Web Apps",
+    line: "Online booking, dashboards and tools built for how you work.",
+    price: "From ₦150,000",
+    href: "/services/booking-systems",
+    icon: "calendar-check",
+  },
+  {
+    title: "Website Care",
+    line: "Ongoing updates and checks to keep your site running well.",
+    price: "From ₦20,000",
+    href: "/services/website-maintenance",
+    icon: "life-buoy",
+  },
+] as const;
+
+/** Homepage services overview: six short cards linking to service detail pages. */
+export function ServicesOverview() {
   const startingLabel = startingPrice.label;
 
   return (
@@ -30,31 +72,30 @@ export async function ServicesOverview() {
           </p>
         </div>
 
-        <div className="mt-stack grid gap-4 sm:grid-cols-2 sm:gap-card lg:grid-cols-4">
-          {services.map((service, index) => (
-            <Reveal key={service.slug} delay={(index % 4) * 70} className="h-full">
+        <div className="mt-stack grid gap-4 sm:grid-cols-2 sm:gap-card lg:grid-cols-3">
+          {HOME_SERVICES.map((service, index) => (
+            <Reveal key={service.href} delay={(index % 3) * 70} className="h-full">
               <article className="group relative flex h-full flex-col rounded-card border border-line bg-veil p-5 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-accent/60 motion-reduce:hover:translate-y-0 sm:p-6">
-                <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-0">
+                <div className="flex items-start gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-card bg-accent-soft text-accent-text sm:size-11">
                     <ServiceIcon name={service.icon} className="size-5" />
                   </span>
-                  <h3 className="font-serif text-base leading-snug text-fg transition-colors duration-200 group-hover:text-accent-text sm:mt-4 sm:text-[17px]">
-                    <Link href={`/services/${service.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                  <h3 className="mt-0.5 font-serif text-base leading-snug text-fg transition-colors duration-200 group-hover:text-accent-text sm:text-[17px]">
+                    <Link
+                      href={service.href}
+                      className="after:absolute after:inset-0 after:content-['']"
+                    >
                       {service.title}
                     </Link>
                   </h3>
+                </div>
+                <p className="mt-3 flex-1 text-sm leading-6 text-muted">{service.line}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent-text">
+                  {service.price}
                   <ArrowRight
                     aria-hidden
-                    className="ml-auto size-4 shrink-0 text-faint transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-accent-text sm:hidden"
+                    className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
                   />
-                </div>
-                <p className="mt-2 text-xs leading-6 text-muted sm:mt-2 sm:flex-1 sm:text-sm sm:leading-relaxed">
-                  {service.tagline}
-                </p>
-                <span className="mt-4 hidden items-center gap-1.5 text-xs font-medium text-accent-text sm:inline-flex">
-                  Learn more
-                  <ArrowRight aria-hidden className="size-3.5" />
-                  <span className="sr-only"> about {service.title}</span>
                 </span>
               </article>
             </Reveal>
