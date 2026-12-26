@@ -26,19 +26,37 @@ const WORK_COUNT = 3;
  * Two rows are drawn: the top one drifts left, the one under it drifts right,
  * so the pair reads as a single band rather than a mirrored copy.
  *
- * Renders nothing until there are at least three tiles, so it never shows a
- * single image sliding past empty space. Purely presentational, hence
- * `aria-hidden` (the managed tiles carry real alt text in the admin only).
+ * Only unique images are drawn, so the same picture never sits next to itself.
+ * Renders nothing until there are at least two unique tiles. Purely
+ * presentational, hence `aria-hidden` (the managed tiles carry real alt text in
+ * the admin only).
  */
-const MARQUEE_MINIMUM = 3;
+const MARQUEE_MINIMUM = 2;
+
+/** ~12 tiles are enough to fill one animation half on a wide screen. */
+const STRIP_FILL_TILES = 12;
 
 interface MarqueeTile {
   key: string;
   src: string;
 }
 
-/** One full-width drifting strip. The track holds the tiles twice so the
- * -50% keyframe shift loops seamlessly. */
+/** Drop empty and repeated image URLs while keeping the admin's order. */
+function uniqueTiles(images: { key: string; src: string }[]): MarqueeTile[] {
+  const seen = new Set<string>();
+  const result: MarqueeTile[] = [];
+  for (const image of images) {
+    const src = image.src.trim();
+    if (!src || seen.has(src)) continue;
+    seen.add(src);
+    result.push({ key: image.key, src });
+  }
+  return result;
+}
+
+/** One full-width drifting strip. Each half repeats the unique tiles enough to
+ * cover a wide screen, and holds the same content twice so the -50% keyframe
+ * shift loops without a jump. */
 function CoverStrip({
   tiles,
   reverse = false,
@@ -48,7 +66,11 @@ function CoverStrip({
   reverse?: boolean;
   className?: string;
 }) {
-  const track = [...tiles, ...tiles];
+  const repeats = Math.max(1, Math.ceil(STRIP_FILL_TILES / tiles.length));
+  const half = Array.from({ length: repeats }, () => tiles).flat();
+  const track = [...half, ...half];
+  // Keep the old visual speed: about six seconds per tile.
+  const duration = 6 * tiles.length * repeats;
 
   return (
     <div
@@ -58,9 +80,12 @@ function CoverStrip({
         className,
       )}
     >
-      <div className={cn("flex w-max gap-4", reverse ? "animate-marquee-reverse" : "animate-marquee")}>
+      <div
+        className={cn("flex w-max", reverse ? "animate-marquee-reverse" : "animate-marquee")}
+        style={{ animationDuration: `${duration}s` }}
+      >
         {track.map((tile, index) => (
-          <div key={`${tile.key}-${index}`} className="w-40 shrink-0 md:w-48">
+          <div key={`${tile.key}-${index}`} className="mr-4 w-40 shrink-0 md:mr-6 md:w-48">
             <CoverImage src={tile.src} alt="" ratio="card" sizes="192px" />
           </div>
         ))}
@@ -76,14 +101,17 @@ function CoverMarquee({
   projects: ContentItem[];
   managed: { id: string; imageUrl: string }[];
 }) {
-  const tiles: MarqueeTile[] =
-    managed.length >= MARQUEE_MINIMUM
-      ? managed.map((image) => ({ key: image.id, src: image.imageUrl }))
-      : projects
-          .filter((project) => project.coverImageUrl)
-          .slice(0, 12)
-          .map((project) => ({ key: project.id, src: project.coverImageUrl! }));
+  const managedTiles = uniqueTiles(
+    managed.map((image) => ({ key: image.id, src: image.imageUrl })),
+  );
+  const projectTiles = uniqueTiles(
+    projects
+      .filter((project) => project.coverImageUrl)
+      .slice(0, 12)
+      .map((project) => ({ key: project.id, src: project.coverImageUrl! })),
+  );
 
+  const tiles = managedTiles.length >= MARQUEE_MINIMUM ? managedTiles : projectTiles;
   if (tiles.length < MARQUEE_MINIMUM) return null;
 
   // The lower strip starts one tile later so the two rows never line up into

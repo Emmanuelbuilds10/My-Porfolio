@@ -41,6 +41,18 @@ export async function saveLandingImage(values: {
   const { id, imageUrl, alt, sortOrder } = parsed.data;
   const supabase = await createAuthClient();
 
+  // One tile per image, so the same picture can never appear twice in a row.
+  let duplicateQuery = supabase
+    .from("landing_images")
+    .select("id")
+    .eq("image_url", imageUrl)
+    .limit(1);
+  if (id) duplicateQuery = duplicateQuery.neq("id", id);
+  const { data: duplicate } = await duplicateQuery.maybeSingle<{ id: string }>();
+  if (duplicate) {
+    return { ok: false, message: "This image is already in the carousel." };
+  }
+
   if (id) {
     const { error } = await supabase
       .from("landing_images")
