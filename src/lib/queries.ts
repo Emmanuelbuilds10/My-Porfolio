@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { contentSelect } from "@/lib/content-columns";
 import { createPublicClient } from "@/lib/supabase/server";
+import { site } from "@/lib/site";
 import type {
   Category,
   ContentItem,
@@ -506,6 +507,14 @@ export const getPublishedProjectSlugs = cache(async (): Promise<string[]> => {
 // Shared content: settings, facts
 // ---------------------------------------------------------------------------
 
+/** Use the new profile when old database rows still hold the previous handles. */
+function currentSocialUrl(value: string | null | undefined, fallback: string, legacy: string[]) {
+  const trimmed = value?.trim();
+  if (!trimmed) return fallback;
+  const lower = trimmed.toLowerCase();
+  return legacy.some((part) => lower.includes(part)) ? fallback : trimmed;
+}
+
 export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
   if (!isSupabaseConfigured()) return demoGetSiteSettings();
 
@@ -535,8 +544,12 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
     githubUrl: row.github_url ?? "",
     // The stored column is still named `behance_url`, but it holds the
     // Dribbble profile URL — the footer shows it as Dribbble.
-    dribbbleUrl: row.behance_url ?? "",
-    linkedinUrl: (row as SiteSettingsRow).linkedin_url ?? "",
+    dribbbleUrl: currentSocialUrl(row.behance_url, site.dribbbleUrl, ["skyezkreative"]),
+    linkedinUrl: currentSocialUrl(
+      (row as SiteSettingsRow).linkedin_url,
+      site.linkedinUrl,
+      ["skyezdigitals"],
+    ),
   };
 });
 

@@ -620,8 +620,8 @@ export const siteSettings: SiteSettings = {
   whatsappNumber: "2348142052254",
   twitterUrl: "https://x.com/emmanuelbuilds_",
   githubUrl: "https://github.com/Emmanuelbuilds10",
-  dribbbleUrl: "https://dribbble.com/Skyezkreative",
-  linkedinUrl: "https://www.linkedin.com/in/skyezdigitals",
+  dribbbleUrl: "https://dribbble.com/emmanuelbuilds",
+  linkedinUrl: "https://www.linkedin.com/in/emmanuelbuilds",
 };
 
 /** Site-wide hero artwork — one file, used by every PageHero. */

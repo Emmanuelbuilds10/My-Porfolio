@@ -70,8 +70,8 @@ export const seedSettings: SeedSettings = {
   avatar_url: "/images/avatar.png",
   twitter_url: "https://twitter.com/emmanuel",
   github_url: "https://github.com/emmanuel",
-  behance_url: "https://www.behance.net/emmanuel",
-  linkedin_url: "https://www.linkedin.com/in/emmanuel",
+  behance_url: "https://dribbble.com/emmanuelbuilds",
+  linkedin_url: "https://www.linkedin.com/in/emmanuelbuilds",
 };
 
 /** Hero artwork for every PageHero until you drop your own file in. */

@@ -43,7 +43,7 @@ export function CarePlansGrid({ plans }: { plans: CarePlan[] }) {
 
               <div className="mt-4 flex-1 md:mt-5">
                 <ul className="space-y-1.5 md:space-y-2">
-                  {plan.features.map((feature) => (
+                  {plan.features.slice(0, 4).map((feature) => (
                     <li
                       key={feature}
                       className="flex items-start gap-2.5 text-xs leading-5 text-muted md:text-sm md:leading-6"

@@ -11,6 +11,7 @@ import { ProjectCard } from "@/components/content/ProjectCard";
 import { HERO_ART } from "@/lib/hero-image";
 import { buildQueryHref, firstParam, PAGE_SIZE, parsePage } from "@/lib/pagination";
 import { getProjects, getTechFilters } from "@/lib/queries";
+import { groupProjects } from "@/lib/project-groups";
 import { pageOpenGraph } from "@/lib/seo";
 import { site } from "@/lib/site";
 import type { ProjectStatus } from "@/lib/types";
@@ -64,6 +65,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
 
   const { items, total, totalPages, page: currentPage } = result;
   const filtered = Boolean(tech || status || q);
+  const groups = groupProjects(items);
 
   return (
     <>
@@ -117,12 +119,24 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
         {items.length > 0 ? (
           <div
             key={`${tech}-${status}-${q}-${currentPage}`}
-            className="mt-6 grid gap-card sm:grid-cols-2 lg:grid-cols-3"
+            className="mt-6 space-y-10 md:space-y-12"
           >
-            {items.map((project, index) => (
-              <Reveal key={project.id} delay={(index % 3) * 70} className="h-full">
-                <ProjectCard project={project} />
-              </Reveal>
+            {groups.map((group) => (
+              <section key={group.id} aria-labelledby={`project-group-${group.id}`}>
+                <h2
+                  id={`project-group-${group.id}`}
+                  className="font-serif text-[clamp(1.3rem,2.4vw,1.6rem)] leading-snug text-fg"
+                >
+                  {group.title}
+                </h2>
+                <div className="mt-5 grid gap-card sm:grid-cols-2 lg:grid-cols-3">
+                  {group.projects.map((project, index) => (
+                    <Reveal key={project.id} delay={(index % 3) * 70} className="h-full">
+                      <ProjectCard project={project} />
+                    </Reveal>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         ) : (
@@ -144,6 +158,18 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
           />
         )}
 
+        <div className="mt-section flex flex-col items-center gap-4 rounded-card border border-line bg-veil px-6 py-10 text-center">
+          <h2 className="font-serif text-[clamp(1.4rem,2.8vw,1.9rem)] text-fg">
+            Want a website like these for your business?
+          </h2>
+          <p className="max-w-[460px] text-sm leading-7 text-muted">
+            Tell me what you need and I will reply with clear next steps, a timeline and a quote.
+          </p>
+          <ButtonLink href="/contact" className="mt-2">
+            Start a Project
+          </ButtonLink>
+        </div>
+
         <Pagination
           className="mt-12"
           page={currentPage}
@@ -157,18 +183,6 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
             })
           }
         />
-
-        <div className="mt-section flex flex-col items-center gap-4 rounded-card border border-line bg-veil px-6 py-10 text-center">
-          <h2 className="font-serif text-[clamp(1.4rem,2.8vw,1.9rem)] text-fg">
-            Want a website like these for your business?
-          </h2>
-          <p className="max-w-[460px] text-sm leading-7 text-muted">
-            Tell me what you need and I will reply with clear next steps, a timeline and a quote.
-          </p>
-          <ButtonLink href="/contact" className="mt-2">
-            Start a Project
-          </ButtonLink>
-        </div>
       </Container>
     </>
   );

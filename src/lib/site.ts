@@ -74,8 +74,8 @@ export const site = {
   email: "emmanueluwadiegwu10@gmail.com",
   twitterUrl: "https://x.com/emmanuelbuilds_",
   githubUrl: "https://github.com/Emmanuelbuilds10",
-  dribbbleUrl: "https://dribbble.com/Skyezkreative",
-  linkedinUrl: "https://www.linkedin.com/in/skyezdigitals",
+  dribbbleUrl: "https://dribbble.com/emmanuelbuilds",
+  linkedinUrl: "https://www.linkedin.com/in/emmanuelbuilds",
 } as const;
 
 /** Build a WhatsApp chat link, optionally with a pre-filled message. */
